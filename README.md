@@ -1,0 +1,46 @@
+# AUTRIX — Automotive Intelligence System
+
+*Inspired by aviation. Engineered for the road.*
+
+AUTRIX is an Android launcher and infotainment layer for touchscreen head units. It runs on top of Android; it does not replace Android or any vehicle control system. Vehicle data is read-only and is never invented.
+
+Status: Phase 1 (foundation). See [PROGRESS.md](PROGRESS.md).
+
+## Stack
+Kotlin · Jetpack Compose · Material 3 (custom AUTRIX theme) · Navigation Compose (type-safe routes) · MVVM · Coroutines/Flow · Hilt · Room · DataStore · Gradle Kotlin DSL with a version catalog.
+
+| | |
+|---|---|
+| minSdk | 26 (Android 8.0) |
+| compile/target SDK | 36 |
+| AGP / Gradle / Kotlin | 8.13.2 / 8.14.3 / 2.2.21 |
+| Maps (Phase 3) | OpenStreetMap, no API key |
+
+## Modules
+- `app` — launcher shell, navigation, feature screens (`feature/home`, `feature/module`, `feature/systems`, `feature/apps`).
+- `core:model` — plain Kotlin models (preferences, modules, vehicles, destinations, `Reading` for live / demo / unavailable data).
+- `core:design` — colour tokens (Night flight, Day flight), type scale, **motion tokens** (`AutrixMotion`: calm glide easing, no overshoot), components (glass panels, dock, segmented control, buttons, icons, cockpit background).
+- `core:data` — DataStore preferences, Room database, repositories, Hilt modules.
+
+Visual design and motion live only in `core:design`, so the approved mockup can be applied without touching feature logic.
+
+## Build
+Requirements: JDK 17+ and the Android SDK (platform 36, build-tools 36).
+
+```bash
+echo "sdk.dir=/path/to/android-sdk" > local.properties
+./gradlew assembleDebug            # app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest :core:model:test
+```
+
+Release builds (`./gradlew assembleRelease`) are minified but unsigned until a signing configuration is added.
+
+## Install on a head unit
+1. Enable developer options and USB debugging on the head unit.
+2. `adb install -r app/build/outputs/apk/debug/app-debug.apk`
+3. Open AUTRIX, then **Systems → Choose default home app** and pick AUTRIX. Some head units lock their own launcher; AUTRIX still works as a normal app there.
+
+## Safety rules built in
+- Driving mode is chosen by the driver and is the default. It keeps controls simple and locks layout changes and resets.
+- Motion is brief and calm; "Reduce motion" and Android's "Remove animations" switch it off.
+- Modules not built yet say so and name their phase instead of showing sample data.

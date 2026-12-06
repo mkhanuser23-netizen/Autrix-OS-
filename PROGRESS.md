@@ -1,0 +1,65 @@
+# AUTRIX progress
+
+Percentages are **checklist-based**: finished items ÷ all items in that phase. Items differ in size, so treat them as a guide, not a time estimate.
+
+## Phase 1 — Foundation (9/10)
+- [x] Inspect development environment (JDK 21, Gradle 8.14.3, Android SDK 36)
+- [x] Android project with Gradle Kotlin DSL and version catalog
+- [x] Modular architecture: `app`, `core:model`, `core:design`, `core:data`
+- [x] AUTRIX design system: colour tokens, type scale, motion tokens (glide, no overshoot), components
+- [x] Responsive navigation: NavHost, dock, landscape and portrait layouts
+- [x] Initial launcher: HOME intent filter, app drawer that opens installed apps
+- [x] Persistence foundation: DataStore preferences, Room database (vehicles, destinations)
+- [x] Debug APK builds
+- [x] Unit tests pass (13)
+- [ ] Owner approves mockup v2 visual design
+
+## Phase 2 — Cockpit (4/9)
+- [ ] Landscape dashboard in the approved v2 design
+- [ ] Portrait dashboard in the approved v2 design
+- [x] Dock with gliding highlight
+- [x] Night flight / Day flight / Automatic themes with crossfade
+- [x] Settings persistence (theme, motion, driving mode, home panels)
+- [x] Configurable home panels (show / hide, parked only)
+- [ ] Panel reordering
+- [ ] Gesture-driven transitions (drag to dismiss, swipe back)
+- [ ] Baseline profile for fast, smooth startup
+
+## Phase 3 — Infotainment (1/10)
+- [ ] OpenStreetMap map with live GPS position
+- [ ] Location permission flow
+- [ ] Destination search
+- [ ] Saved and recent destinations screen
+- [x] Basic hand-off to the installed maps app
+- [ ] Destination hand-off to Google Maps / Waze
+- [ ] Media session: now playing and controls
+- [ ] Notification-access permission flow for media
+- [ ] AUTRIX CONNECT: Bluetooth and Wi-Fi status
+- [ ] AUTRIX WEATHER: provider and offline fallback
+
+## Phase 4 — Vehicle systems (1/7)
+- [ ] AUTRIX VEHICLE screen
+- [ ] Read-only OBD-II data interface
+- [ ] Bluetooth OBD-II adapter connection
+- [ ] Labelled demo mode
+- [x] Vehicle profile storage and validation
+- [ ] AUTRIX GARAGE profiles screen
+- [ ] Diagnostics
+
+## Phase 5 — Intelligence (0/6)
+- [ ] Assistant screen
+- [ ] Voice input
+- [ ] AI provider abstraction
+- [ ] Secure backend for API keys
+- [ ] Context-aware suggestions
+- [ ] Short spoken responses
+
+## Phase 6 — Finalization (1/8)
+- [ ] Compose UI tests
+- [ ] Room integration tests
+- [ ] Performance pass on low-end hardware
+- [ ] Accessibility review
+- [ ] Security review
+- [ ] Release signing and release APK
+- [ ] Installation test on a real head unit
+- [x] Build and install documentation (README)
