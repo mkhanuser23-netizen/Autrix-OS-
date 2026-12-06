@@ -20,6 +20,7 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
+import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
@@ -51,7 +52,7 @@ private fun configureOsmdroid(context: Context) {
  * (location permission granted). Starts on a world view: no position is invented.
  */
 @Composable
-fun OsmMap(showMyLocation: Boolean, night: Boolean, recenterRequest: Int, modifier: Modifier = Modifier) {
+fun OsmMap(showMyLocation: Boolean, night: Boolean, recenterRequest: Int, focus: Place? = null, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val mapView = remember {
         configureOsmdroid(context)
@@ -102,6 +103,19 @@ fun OsmMap(showMyLocation: Boolean, night: Boolean, recenterRequest: Int, modifi
             locationOverlay.enableFollowLocation()
             locationOverlay.myLocation?.let { mapView.controller.animateTo(it, 16.0, 700L) }
         }
+    }
+
+    val marker = remember { Marker(mapView).apply { setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM) } }
+    LaunchedEffect(focus) {
+        val p = focus ?: return@LaunchedEffect
+        val lat = p.lat ?: return@LaunchedEffect
+        val lon = p.lon ?: return@LaunchedEffect
+        val point = GeoPoint(lat, lon)
+        locationOverlay.disableFollowLocation()
+        marker.position = point
+        marker.title = p.label
+        if (!mapView.overlays.contains(marker)) mapView.overlays.add(marker)
+        mapView.controller.animateTo(point, 15.0, 900L)
     }
 
     AndroidView(

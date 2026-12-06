@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,8 +71,13 @@ private fun Context.findActivity(): Activity? = when (this) {
 }
 
 /** Hands a destination to the installed maps app (Google Maps, Waze, ...). Android shows a picker if there are several. */
-private fun handOff(context: Context, query: String): String? = try {
-    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(query))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+private fun handOff(context: Context, place: Place): String? = try {
+    val uri = if (place.lat != null && place.lon != null) {
+        "geo:${place.lat},${place.lon}?q=" + Uri.encode("${place.lat},${place.lon}(${place.label})")
+    } else {
+        "geo:0,0?q=" + Uri.encode(place.address.ifBlank { place.label })
+    }
+    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     null
 } catch (e: ActivityNotFoundException) {
     "No maps app is installed to navigate with."
@@ -91,16 +97,19 @@ fun NavContent(driving: Boolean, vm: NavViewModel = hiltViewModel()) {
     val recent by vm.recent.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     var message by rememberSaveable { mutableStateOf<String?>(null) }
-    val go: (String) -> Unit = { q ->
-        message = handOff(context, q)
-        if (message == null) vm.recordUse(q)
+    val search by vm.search.collectAsStateWithLifecycle()
+    var focus by remember { mutableStateOf<Place?>(null) }
+    val go: (Place) -> Unit = { p ->
+        if (p.lat != null) focus = p
+        message = handOff(context, p)
+        if (message == null) vm.recordUse(p)
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > 760.dp
         val map: @Composable (Modifier) -> Unit = { m ->
             Box(m.clip(RoundedCornerShape(18.dp)).border(1.dp, c.line, RoundedCornerShape(18.dp))) {
-                OsmMap(showMyLocation = granted, night = c.isNight, recenterRequest = recenter, modifier = Modifier.fillMaxSize())
+                OsmMap(showMyLocation = granted, night = c.isNight, recenterRequest = recenter, focus = focus, modifier = Modifier.fillMaxSize())
                 if (granted) {
                     AutrixButton("Center on me", onClick = { recenter++ }, primary = false, icon = AutrixIcons.Nav, modifier = Modifier.align(Alignment.BottomStart).padding(12.dp))
                 } else {
@@ -123,8 +132,9 @@ fun NavContent(driving: Boolean, vm: NavViewModel = hiltViewModel()) {
                 if (driving) {
                     Text("Typing a new destination is available when parked. Saved and recent places work while driving.", style = AutrixType.Caption, color = c.muted)
                 } else {
-                    DestinationField(onSubmit = go)
+                    DestinationField(onSubmit = vm::search)
                 }
+                SearchResults(search, onGo = { go(it); vm.clearSearch() }, onClear = vm::clearSearch)
                 if (message != null) Text(message!!, style = AutrixType.Caption, color = c.warning)
                 if (favorites.isNotEmpty()) {
                     Text("FAVORITES", style = AutrixType.Label, color = c.muted)
@@ -205,7 +215,7 @@ private fun DestinationField(onSubmit: (String) -> Unit) {
 }
 
 @Composable
-private fun DestinationRow(d: SavedDestination, onGo: (String) -> Unit, onStar: (SavedDestination) -> Unit) {
+private fun DestinationRow(d: SavedDestination, onGo: (Place) -> Unit, onStar: (SavedDestination) -> Unit) {
     val c = AutrixTheme.colors
     Row(
         Modifier
@@ -214,7 +224,7 @@ private fun DestinationRow(d: SavedDestination, onGo: (String) -> Unit, onStar: 
             .clip(RoundedCornerShape(14.dp))
             .background(c.panelStrong)
             .border(1.dp, c.line, RoundedCornerShape(14.dp))
-            .clickable(role = Role.Button, onClickLabel = "Navigate to ${d.label}") { onGo(d.label) }
+            .clickable(role = Role.Button, onClickLabel = "Navigate to ${d.label}") { onGo(d.toPlace()) }
             .padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -227,5 +237,50 @@ private fun DestinationRow(d: SavedDestination, onGo: (String) -> Unit, onStar: 
         ) {
             AutrixIcon(STAR, null, if (d.isFavorite) c.accent else c.muted, size = 22.dp)
         }
+    }
+}
+
+@Composable
+private fun SearchResults(state: SearchState, onGo: (Place) -> Unit, onClear: () -> Unit) {
+    val c = AutrixTheme.colors
+    when (state) {
+        SearchState.Idle -> Unit
+        is SearchState.Searching -> Text("Searching OpenStreetMap for \u201c${state.query}\u201d…", style = AutrixType.BodySmall, color = c.muted)
+        is SearchState.Failed -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Search is unavailable right now. You can still send it to your maps app.", style = AutrixType.BodySmall, color = c.warning)
+            PlaceRow(Place(state.query, state.query), "Send to maps app", onGo)
+        }
+        is SearchState.Results -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("RESULTS", style = AutrixType.Label, color = c.muted, modifier = Modifier.weight(1f))
+                Text(
+                    "Clear",
+                    style = AutrixType.BodySmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = c.accent,
+                    modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClear).padding(horizontal = 12.dp, vertical = 14.dp),
+                )
+            }
+            if (state.places.isEmpty()) Text("No places found. You can still send it to your maps app.", style = AutrixType.BodySmall, color = c.muted)
+            state.places.forEach { PlaceRow(it, it.address, onGo) }
+            if (state.places.isNotEmpty()) PlaceRow(Place(state.query, state.query), "Send the text to your maps app instead", onGo)
+        }
+    }
+}
+
+@Composable
+private fun PlaceRow(place: Place, detail: String, onGo: (Place) -> Unit) {
+    val c = AutrixTheme.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.panelStrong)
+            .border(1.dp, c.line, RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button, onClickLabel = "Navigate to ${place.label}") { onGo(place) }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+    ) {
+        Text(place.label, style = AutrixType.Body.copy(fontWeight = FontWeight.SemiBold), color = c.ink, maxLines = 1)
+        Text(detail, style = AutrixType.Caption, color = c.muted, maxLines = 2)
     }
 }

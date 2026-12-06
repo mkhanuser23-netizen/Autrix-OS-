@@ -25,10 +25,10 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [ ] Gesture-driven transitions (drag to dismiss, swipe back)
 - [ ] Baseline profile for fast, smooth startup
 
-## Phase 3 — Infotainment (9/10)
+## Phase 3 — Infotainment (10/10)
 - [x] OpenStreetMap map with live GPS position (osmdroid; builds, not yet run on hardware)
 - [x] Location permission flow
-- [ ] Destination search
+- [x] Destination search (OpenStreetMap Nominatim, on Go only; result pinned on the map)
 - [x] Saved and recent destinations screen
 - [x] Basic hand-off to the installed maps app
 - [x] Destination hand-off to Google Maps / Waze

@@ -3,6 +3,10 @@ package com.autrix
 import com.autrix.core.data.repo.DestinationRepository
 import com.autrix.core.model.SavedDestination
 import com.autrix.feature.nav.NavViewModel
+import com.autrix.feature.nav.Place
+import com.autrix.feature.nav.PlaceSearch
+import com.autrix.feature.nav.SearchState
+import com.autrix.feature.nav.parseNominatim
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,10 +41,14 @@ class NavViewModelTest {
     private val repo = FakeDestinations()
     private var now = 1_000L
     private lateinit var vm: NavViewModel
+    private var searchResult: Result<List<Place>> = Result.success(emptyList())
+    private val search = object : PlaceSearch {
+        override suspend fun search(query: String) = searchResult.getOrThrow()
+    }
 
     @Before fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        vm = NavViewModel(repo) { now }
+        vm = NavViewModel(repo, search) { now }
     }
 
     @After fun tearDown() = Dispatchers.resetMain()
@@ -68,5 +76,32 @@ class NavViewModelTest {
         assertEquals(listOf("Home"), vm.favorites.value.map { it.label })
         vm.toggleFavorite(vm.favorites.value.single())
         assertTrue(vm.favorites.value.isEmpty())
+    }
+
+    @Test
+    fun searchResultsAndFailure() {
+        searchResult = Result.success(listOf(Place("Louvre Abu Dhabi", "Saadiyat", 24.53, 54.39)))
+        vm.search("louvre")
+        assertEquals(1, (vm.search.value as SearchState.Results).places.size)
+        searchResult = Result.failure(java.io.IOException("offline"))
+        vm.search("louvre")
+        assertTrue(vm.search.value is SearchState.Failed)
+    }
+
+    @Test
+    fun pickingAResultSavesItsCoordinates() {
+        vm.recordUse(Place("Louvre Abu Dhabi", "Saadiyat", 24.53, 54.39))
+        val saved = repo.all.value.single()
+        assertEquals(24.53, saved.latitude!!, 0.0001)
+        assertEquals(54.39, saved.longitude!!, 0.0001)
+    }
+
+    @Test
+    fun nominatimParsingSkipsBadCoordinates() {
+        val body = """[{"display_name":"Corniche Road, Abu Dhabi","lat":"24.47","lon":"54.33","name":"Corniche Road"},
+            {"display_name":"Broken","lat":"x","lon":"1"},{"display_name":"Out of range","lat":"95","lon":"1"}]"""
+        val places = parseNominatim(body)
+        assertEquals(1, places.size)
+        assertEquals("Corniche Road", places[0].label)
     }
 }
