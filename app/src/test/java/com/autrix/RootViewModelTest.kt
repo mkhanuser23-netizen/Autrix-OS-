@@ -67,4 +67,20 @@ class RootViewModelTest {
         vm.toggleWidget(DashboardWidget.MEDIA)
         assertEquals(listOf(DashboardWidget.NAVIGATION, DashboardWidget.INSTRUMENT, DashboardWidget.WEATHER), repo.state.value.dashboardWidgets)
     }
+
+    @Test
+    fun reorderPanelsOnlyWhenParked() {
+        repo.state.value = com.autrix.core.model.UserPreferences(
+            drivingMode = com.autrix.core.model.DrivingMode.PARKED,
+            dashboardWidgets = listOf(com.autrix.core.model.DashboardWidget.NAVIGATION, com.autrix.core.model.DashboardWidget.MEDIA),
+        )
+        vm.moveWidget(com.autrix.core.model.DashboardWidget.MEDIA, -1)
+        org.junit.Assert.assertEquals(
+            listOf(com.autrix.core.model.DashboardWidget.MEDIA, com.autrix.core.model.DashboardWidget.NAVIGATION),
+            repo.state.value.dashboardWidgets,
+        )
+        repo.state.value = repo.state.value.copy(drivingMode = com.autrix.core.model.DrivingMode.DRIVING)
+        vm.moveWidget(com.autrix.core.model.DashboardWidget.MEDIA, 1)
+        org.junit.Assert.assertEquals(com.autrix.core.model.DashboardWidget.MEDIA, repo.state.value.dashboardWidgets.first())
+    }
 }

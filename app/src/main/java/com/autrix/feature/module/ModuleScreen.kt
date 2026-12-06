@@ -18,6 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import com.autrix.core.design.AutrixMotion
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import com.autrix.core.design.AutrixButton
 import com.autrix.core.design.AutrixIcon
@@ -44,10 +49,43 @@ fun ModuleScreen(
     onOpenModule: (AutrixModule) -> Unit = {},
 ) {
     val c = AutrixTheme.colors
+    // Pull the header down to close: the panel follows the finger, then glides home or back into place.
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val drag = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+    val dismissPx = with(androidx.compose.ui.platform.LocalDensity.current) { 140.dp.toPx() }
     Box(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp)) {
-        GlassPanel(Modifier.fillMaxSize().sharedPanel(panelKey(module.name), panelScope)) {
+        GlassPanel(
+            Modifier
+                .fillMaxSize()
+                .sharedPanel(panelKey(module.name), panelScope)
+                .graphicsLayer {
+                    val p = (drag.value / (dismissPx * 3)).coerceIn(0f, 1f)
+                    translationY = drag.value
+                    scaleX = 1f - 0.08f * p
+                    scaleY = 1f - 0.08f * p
+                    alpha = 1f - 0.3f * p
+                },
+        ) {
             Column(Modifier.fillMaxSize()) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(
+                    Modifier.pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onVerticalDrag = { change, dy ->
+                                change.consume()
+                                scope.launch { drag.snapTo((drag.value + dy).coerceAtLeast(0f)) }
+                            },
+                            onDragEnd = {
+                                scope.launch {
+                                    if (drag.value > dismissPx) onBack()
+                                    else drag.animateTo(0f, AutrixMotion.glide(AutrixMotion.STANDARD))
+                                }
+                            },
+                            onDragCancel = { scope.launch { drag.animateTo(0f, AutrixMotion.glide(AutrixMotion.STANDARD)) } },
+                        )
+                    },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
                     AutrixButton("Home", onClick = onBack, primary = false, icon = AutrixIcons.Back)
                     AutrixIcon(AutrixIcons.forModule(module.name), null, c.accent, size = 26.dp)
                     Text(module.title, style = AutrixType.Label.copy(fontSize = AutrixType.Title.fontSize), color = c.ink)
@@ -56,22 +94,22 @@ fun ModuleScreen(
                 if (module == AutrixModule.SYSTEMS) {
                     SystemsContent(preferences, vm)
                 } else if (module == AutrixModule.INTELLIGENCE) {
-                    com.autrix.feature.assistant.AssistantContent(
+                    Scrolling { com.autrix.feature.assistant.AssistantContent(
                         driving = preferences.drivingMode == com.autrix.core.model.DrivingMode.DRIVING,
                         rootVm = vm,
                         onOpenModule = onOpenModule,
-                    )
+                    ) }
                 } else if (module == AutrixModule.VEHICLE) {
-                    com.autrix.feature.vehicle.VehicleContent(
+                    Scrolling { com.autrix.feature.vehicle.VehicleContent(
                         driving = preferences.drivingMode == com.autrix.core.model.DrivingMode.DRIVING,
                         onOpenGarage = { onOpenModule(AutrixModule.GARAGE) },
-                    )
+                    ) }
                 } else if (module == AutrixModule.GARAGE) {
-                    com.autrix.feature.garage.GarageContent(driving = preferences.drivingMode == com.autrix.core.model.DrivingMode.DRIVING)
+                    Scrolling { com.autrix.feature.garage.GarageContent(driving = preferences.drivingMode == com.autrix.core.model.DrivingMode.DRIVING) }
                 } else if (module == AutrixModule.WEATHER) {
-                    com.autrix.feature.weather.WeatherContent()
+                    Scrolling { com.autrix.feature.weather.WeatherContent() }
                 } else if (module == AutrixModule.CONNECT) {
-                    com.autrix.feature.connect.ConnectContent()
+                    Scrolling { com.autrix.feature.connect.ConnectContent() }
                 } else if (module == AutrixModule.MEDIA) {
                     com.autrix.feature.media.MediaContent()
                 } else if (module == AutrixModule.NAV) {
@@ -125,4 +163,9 @@ private fun ModuleIntro(module: AutrixModule) {
             }
         }
     }
+}
+
+@Composable
+private fun Scrolling(content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { content() }
 }

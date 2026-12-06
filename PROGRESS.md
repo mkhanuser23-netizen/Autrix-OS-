@@ -14,15 +14,15 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] Unit tests pass (13)
 - [ ] Owner approves mockup v2 visual design
 
-## Phase 2 — Cockpit (4/9)
+## Phase 2 — Cockpit (6/9)
 - [ ] Landscape dashboard in the approved v2 design
 - [ ] Portrait dashboard in the approved v2 design
 - [x] Dock with gliding highlight
 - [x] Night flight / Day flight / Automatic themes with crossfade
 - [x] Settings persistence (theme, motion, driving mode, home panels)
 - [x] Configurable home panels (show / hide, parked only)
-- [ ] Panel reordering
-- [ ] Gesture-driven transitions (drag to dismiss, swipe back)
+- [x] Panel reordering (Systems → Order on home; parked only)
+- [x] Gesture-driven transitions (pull a screen's header down to close; Android predictive back enabled)
 - [ ] Baseline profile for fast, smooth startup
 
 ## Phase 3 — Infotainment (10/10)

@@ -80,6 +80,20 @@ fun SystemsContent(preferences: UserPreferences, vm: RootViewModel) {
                 onCheckedChange = { vm.toggleWidget(w) },
             )
         }
+        if (parked && preferences.dashboardWidgets.size > 1) {
+            Section("ORDER ON HOME")
+            val order = preferences.dashboardWidgets
+            order.forEachIndexed { i, w ->
+                androidx.compose.foundation.layout.Row(
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text("${i + 1}. ${w.title}", style = AutrixType.Body, color = c.ink, modifier = Modifier.weight(1f))
+                    AutrixButton("Earlier", onClick = { vm.moveWidget(w, -1) }, primary = false, enabled = i > 0)
+                    AutrixButton("Later", onClick = { vm.moveWidget(w, 1) }, primary = false, enabled = i < order.lastIndex)
+                }
+            }
+        }
 
         Section("LAUNCHER")
         AutrixButton(

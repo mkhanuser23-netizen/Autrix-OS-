@@ -47,6 +47,17 @@ class RootViewModel @Inject constructor(
         launch { repository.setDashboardWidgets(next) }
     }
 
+    /** Moves a home panel one place earlier (-1) or later (+1). Parked only. */
+    fun moveWidget(widget: DashboardWidget, by: Int) {
+        if (prefs.drivingMode != DrivingMode.PARKED) return
+        val list = prefs.dashboardWidgets.toMutableList()
+        val from = list.indexOf(widget)
+        val to = from + by
+        if (from < 0 || to !in list.indices) return
+        list.add(to, list.removeAt(from))
+        launch { repository.setDashboardWidgets(list) }
+    }
+
     fun resetPreferences() {
         if (prefs.drivingMode != DrivingMode.PARKED) return
         launch { repository.reset() }
