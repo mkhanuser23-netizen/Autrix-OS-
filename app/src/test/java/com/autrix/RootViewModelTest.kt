@@ -19,17 +19,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-private class FakePreferencesRepository : UserPreferencesRepository {
-    val state = MutableStateFlow(UserPreferences())
-    override val preferences = state
-    override suspend fun setThemeMode(mode: ThemeMode) = state.update { it.copy(themeMode = mode) }
-    override suspend fun setReduceMotion(enabled: Boolean) = state.update { it.copy(reduceMotion = enabled) }
-    override suspend fun setDrivingMode(mode: DrivingMode) = state.update { it.copy(drivingMode = mode) }
-    override suspend fun setDashboardWidgets(widgets: List<DashboardWidget>) = state.update { it.copy(dashboardWidgets = widgets) }
-    override suspend fun setActiveVehicle(id: Long?) = state.update { it.copy(activeVehicleId = id) }
-    override suspend fun reset() { state.value = UserPreferences() }
-}
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class RootViewModelTest {
     private lateinit var repo: FakePreferencesRepository

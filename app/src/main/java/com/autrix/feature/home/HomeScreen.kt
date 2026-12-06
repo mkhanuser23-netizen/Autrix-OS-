@@ -12,6 +12,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -138,7 +139,7 @@ private fun RangeRings(modifier: Modifier) {
     val c = AutrixTheme.colors
     Canvas(modifier) {
         val center = Offset(size.width * 0.5f, size.height * 1.02f)
-        val maxR = size.width * 0.9f
+        val maxR = minOf(size.width * 0.8f, size.height * 0.6f)
         for (i in 1..4) drawCircle(c.line, radius = maxR * i / 4f, center = center, style = Stroke(1.2f))
         for (deg in -80..80 step 10) {
             val a = Math.toRadians(deg.toDouble() - 90.0)
@@ -187,8 +188,9 @@ private fun InstrumentPanel(drivingMode: DrivingMode, modifier: Modifier) {
     GlassPanel(modifier) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             PanelHeader("INSTRUMENT", trailing = if (drivingMode == DrivingMode.DRIVING) "DRIVING" else "PARKED")
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxHeight(0.95f).aspectRatio(1f)) {
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val dial = minOf(maxWidth, maxHeight * 0.95f)
+                Canvas(Modifier.size(dial)) {
                     val r = size.minDimension / 2f
                     val center = Offset(size.width / 2f, size.height / 2f)
                     for (i in 0 until 60) {
@@ -206,8 +208,9 @@ private fun InstrumentPanel(drivingMode: DrivingMode, modifier: Modifier) {
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(now.format(timeFormat), style = AutrixType.Display.copy(fontSize = 56.sp), color = c.ink)
-                    Text(now.format(DateFormatter), style = AutrixType.BodySmall, color = c.muted)
+                    val clockSize = (dial.value * 0.2f).coerceIn(24f, 56f)
+                    Text(now.format(timeFormat), style = AutrixType.Display.copy(fontSize = clockSize.sp, lineHeight = (clockSize * 1.1f).sp), color = c.ink)
+                    if (dial > 150.dp) Text(now.format(DateFormatter), style = AutrixType.BodySmall, color = c.muted)
                 }
             }
         }

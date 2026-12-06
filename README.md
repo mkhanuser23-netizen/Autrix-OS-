@@ -24,13 +24,16 @@ Kotlin · Jetpack Compose · Material 3 (custom AUTRIX theme) · Navigation Comp
 
 Visual design and motion live only in `core:design`, so the approved mockup can be applied without touching feature logic.
 
+## Screenshots
+Rendered from the real app by `CockpitScreenshotTest` (Robolectric): see [docs/screenshots](docs/screenshots).
+
 ## Build
 Requirements: JDK 17+ and the Android SDK (platform 36, build-tools 36).
 
 ```bash
 echo "sdk.dir=/path/to/android-sdk" > local.properties
 ./gradlew assembleDebug            # app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest :core:model:test
+./gradlew testDebugUnitTest :core:model:test   # also writes app/build/screenshots/*.png
 ```
 
 Release builds (`./gradlew assembleRelease`) are minified but unsigned until a signing configuration is added.

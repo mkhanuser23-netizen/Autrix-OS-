@@ -54,8 +54,9 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [ ] Context-aware suggestions
 - [ ] Short spoken responses
 
-## Phase 6 — Finalization (1/8)
-- [ ] Compose UI tests
+## Phase 6 — Finalization (2/9)
+- [x] Screenshot rendering tests of the real UI (4 layouts, `docs/screenshots`)
+- [ ] Compose UI interaction tests
 - [ ] Room integration tests
 - [ ] Performance pass on low-end hardware
 - [ ] Accessibility review
