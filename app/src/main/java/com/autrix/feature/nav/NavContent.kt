@@ -71,7 +71,7 @@ private fun Context.findActivity(): Activity? = when (this) {
 }
 
 /** Hands a destination to the installed maps app (Google Maps, Waze, ...). Android shows a picker if there are several. */
-private fun handOff(context: Context, place: Place): String? = try {
+internal fun handOff(context: Context, place: Place): String? = try {
     val uri = if (place.lat != null && place.lon != null) {
         "geo:${place.lat},${place.lon}?q=" + Uri.encode("${place.lat},${place.lon}(${place.label})")
     } else {

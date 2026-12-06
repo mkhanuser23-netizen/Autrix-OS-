@@ -55,6 +55,12 @@ fun ModuleScreen(
                 Spacer(Modifier.height(20.dp))
                 if (module == AutrixModule.SYSTEMS) {
                     SystemsContent(preferences, vm)
+                } else if (module == AutrixModule.INTELLIGENCE) {
+                    com.autrix.feature.assistant.AssistantContent(
+                        driving = preferences.drivingMode == com.autrix.core.model.DrivingMode.DRIVING,
+                        rootVm = vm,
+                        onOpenModule = onOpenModule,
+                    )
                 } else if (module == AutrixModule.VEHICLE) {
                     com.autrix.feature.vehicle.VehicleContent(
                         driving = preferences.drivingMode == com.autrix.core.model.DrivingMode.DRIVING,

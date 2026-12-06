@@ -46,13 +46,13 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] AUTRIX GARAGE profiles screen
 - [x] Diagnostics (read stored trouble codes; never clears)
 
-## Phase 5 — Intelligence (0/6)
-- [ ] Assistant screen
-- [ ] Voice input
-- [ ] AI provider abstraction
-- [ ] Secure backend for API keys
-- [ ] Context-aware suggestions
-- [ ] Short spoken responses
+## Phase 5 — Intelligence (6/6)
+- [x] Assistant screen
+- [x] Voice input (Android speech recognizer; not yet tried on the head unit)
+- [x] AI provider abstraction
+- [x] Secure backend for API keys (backend/, unit-tested; not deployed yet)
+- [x] Context-aware suggestions (on-device rules; demo data never triggers car warnings)
+- [x] Short spoken responses
 
 ## Phase 6 — Finalization (2/9)
 - [x] Screenshot rendering tests of the real UI (4 layouts, `docs/screenshots`)

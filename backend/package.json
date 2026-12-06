@@ -1,0 +1,11 @@
+{
+  "name": "autrix-assistant-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Keeps the AI API key off the head unit. AUTRIX sends short questions here; this server calls Claude.",
+  "type": "module",
+  "main": "server.mjs",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.17.0" }
+}
