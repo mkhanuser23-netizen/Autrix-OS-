@@ -41,7 +41,8 @@ private val AiJson = Json { ignoreUnknownKeys = true; explicitNulls = false }
 @Singleton
 class BackendAssistantService @Inject constructor() : AssistantService {
     private val base = BuildConfig.AUTRIX_BACKEND_URL.trimEnd('/')
-    override val configured: Boolean get() = base.startsWith("https://") || base.startsWith("http://")
+    // HTTPS only: questions and context never travel in clear text.
+    override val configured: Boolean get() = base.startsWith("https://")
 
     override suspend fun ask(message: String, context: AssistantRequestContext): String = withContext(Dispatchers.IO) {
         if (!configured) throw AssistantUnavailable("No assistant backend is set up.")

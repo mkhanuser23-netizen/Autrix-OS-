@@ -54,13 +54,13 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] Context-aware suggestions (on-device rules; demo data never triggers car warnings)
 - [x] Short spoken responses
 
-## Phase 6 — Finalization (2/9)
+## Phase 6 — Finalization (4/9)
 - [x] Screenshot rendering tests of the real UI (4 layouts, `docs/screenshots`)
-- [ ] Compose UI interaction tests
-- [ ] Room integration tests
+- [x] Compose UI interaction tests (Robolectric: theme, driving lock, dock navigation, 48dp touch targets)
+- [x] Room integration tests (in-memory database through the repositories)
 - [ ] Performance pass on low-end hardware
-- [ ] Accessibility review
-- [ ] Security review
-- [ ] Release signing and release APK
+- [ ] Accessibility review (started: automated 48dp touch-target check passes; TalkBack pass on hardware still to do)
+- [x] Security review (docs/SECURITY.md; Android lint: 0 errors)
+- [ ] Release signing and release APK (minified release APK builds; signing needs your keystore via environment variables)
 - [ ] Installation test on a real head unit
 - [x] Build and install documentation (README)

@@ -131,15 +131,16 @@ class CockpitScreenshotTest {
 
     private fun shot(name: String, prefs: UserPreferences, sample: Boolean = false, openDock: String? = null) {
         val repo = FakePreferencesRepository().apply { state.value = prefs }
+        val vm = RootViewModel(repo)
         compose.setContent {
             if (sample) {
                 CompositionLocalProvider(
                     LocalMediaPlayback provides SampleMedia,
                     LocalWeather provides SampleWeather,
                     LocalVehicle provides DemoVehicleSource,
-                ) { AutrixRoot(vm = RootViewModel(repo)) }
+                ) { AutrixRoot(vm = vm) }
             } else {
-                AutrixRoot(vm = RootViewModel(repo))
+                AutrixRoot(vm = vm)
             }
         }
         compose.mainClock.advanceTimeBy(2_000)

@@ -8,6 +8,7 @@ plugins {
 }
 
 android {
+    testOptions { unitTests.isIncludeAndroidResources = true }
     namespace = "com.autrix.core.data"
     compileSdk = 36
     defaultConfig { minSdk = 26 }
@@ -33,4 +34,5 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
 }

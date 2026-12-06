@@ -26,8 +26,23 @@ android {
         buildConfigField("String", "AUTRIX_DEVICE_TOKEN", "\"${(project.findProperty("autrix.deviceToken") ?: "").toString()}\"")
     }
 
+    // Release signing comes from the environment (never from the repo):
+    // AUTRIX_KEYSTORE, AUTRIX_KEYSTORE_PASSWORD, AUTRIX_KEY_ALIAS, AUTRIX_KEY_PASSWORD.
+    val keystorePath = System.getenv("AUTRIX_KEYSTORE")
+    signingConfigs {
+        if (keystorePath != null && file(keystorePath).exists()) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("AUTRIX_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("AUTRIX_KEY_ALIAS")
+                keyPassword = System.getenv("AUTRIX_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
