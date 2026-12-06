@@ -26,12 +26,12 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [ ] Baseline profile for fast, smooth startup
 
 ## Phase 3 — Infotainment (1/10)
-- [ ] OpenStreetMap map with live GPS position
-- [ ] Location permission flow
+- [x] OpenStreetMap map with live GPS position (osmdroid; builds, not yet run on hardware)
+- [x] Location permission flow
 - [ ] Destination search
-- [ ] Saved and recent destinations screen
+- [x] Saved and recent destinations screen
 - [x] Basic hand-off to the installed maps app
-- [ ] Destination hand-off to Google Maps / Waze
+- [x] Destination hand-off to Google Maps / Waze
 - [ ] Media session: now playing and controls
 - [ ] Notification-access permission flow for media
 - [ ] AUTRIX CONNECT: Bluetooth and Wi-Fi status

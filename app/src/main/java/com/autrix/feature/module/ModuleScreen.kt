@@ -27,6 +27,7 @@ import com.autrix.core.design.AutrixType
 import com.autrix.core.design.GlassPanel
 import com.autrix.core.model.AutrixModule
 import com.autrix.core.model.UserPreferences
+import com.autrix.feature.nav.NavContent
 import com.autrix.feature.systems.SystemsContent
 import com.autrix.ui.PanelTransitionScope
 import com.autrix.ui.RootViewModel
@@ -53,6 +54,8 @@ fun ModuleScreen(
                 Spacer(Modifier.height(20.dp))
                 if (module == AutrixModule.SYSTEMS) {
                     SystemsContent(preferences, vm)
+                } else if (module == AutrixModule.NAV) {
+                    NavContent(driving = preferences.drivingMode == com.autrix.core.model.DrivingMode.DRIVING)
                 } else {
                     ModuleIntro(module)
                 }

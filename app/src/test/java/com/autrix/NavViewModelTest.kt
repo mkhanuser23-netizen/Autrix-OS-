@@ -1,0 +1,72 @@
+package com.autrix
+
+import com.autrix.core.data.repo.DestinationRepository
+import com.autrix.core.model.SavedDestination
+import com.autrix.feature.nav.NavViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+private class FakeDestinations : DestinationRepository {
+    val all = MutableStateFlow<List<SavedDestination>>(emptyList())
+    private var nextId = 1L
+    override fun observeRecent(limit: Int) = all.map { l -> l.sortedByDescending { it.lastUsedAt }.take(limit) }
+    override fun observeFavorites() = all.map { l -> l.filter { it.isFavorite }.sortedBy { it.label } }
+    override suspend fun save(destination: SavedDestination): Result<Long> {
+        val errors = destination.validate()
+        if (errors.isNotEmpty()) return Result.failure(IllegalArgumentException(errors.joinToString()))
+        val id = if (destination.id == 0L) nextId++ else destination.id
+        all.update { l -> l.filterNot { it.id == id } + destination.copy(id = id) }
+        return Result.success(id)
+    }
+    override suspend fun delete(id: Long) = all.update { l -> l.filterNot { it.id == id } }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class NavViewModelTest {
+    private val repo = FakeDestinations()
+    private var now = 1_000L
+    private lateinit var vm: NavViewModel
+
+    @Before fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        vm = NavViewModel(repo) { now }
+    }
+
+    @After fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun reusingADestinationUpdatesInsteadOfDuplicating() {
+        vm.recordUse("Corniche Road")
+        now = 2_000L
+        vm.recordUse("  corniche road ")
+        assertEquals(1, repo.all.value.size)
+        assertEquals(2_000L, repo.all.value.single().lastUsedAt)
+    }
+
+    @Test
+    fun blankInputIsIgnored() {
+        vm.recordUse("   ")
+        assertTrue(repo.all.value.isEmpty())
+    }
+
+    @Test
+    fun favoritesToggle() {
+        vm.recordUse("Home")
+        val d = vm.recent.value.single()
+        vm.toggleFavorite(d)
+        assertEquals(listOf("Home"), vm.favorites.value.map { it.label })
+        vm.toggleFavorite(vm.favorites.value.single())
+        assertTrue(vm.favorites.value.isEmpty())
+    }
+}
