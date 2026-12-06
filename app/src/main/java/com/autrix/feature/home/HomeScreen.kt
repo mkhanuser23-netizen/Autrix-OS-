@@ -127,7 +127,7 @@ private fun WidgetPanel(
     when (widget) {
         DashboardWidget.NAVIGATION -> NavigationPanel(modifier.sharedPanel(panelKey(AutrixModule.NAV.name), panelScope)) { onOpenModule(AutrixModule.NAV) }
         DashboardWidget.INSTRUMENT -> InstrumentPanel(preferences.drivingMode, modifier)
-        DashboardWidget.MEDIA -> MediaPanel(modifier.sharedPanel(panelKey(AutrixModule.MEDIA.name), panelScope), onOpen = { onOpenModule(AutrixModule.MEDIA) }, onOpenApps = onOpenApps)
+        DashboardWidget.MEDIA -> com.autrix.feature.media.HomeMediaPanel(modifier.sharedPanel(panelKey(AutrixModule.MEDIA.name), panelScope), onOpen = { onOpenModule(AutrixModule.MEDIA) }, onOpenApps = onOpenApps)
         DashboardWidget.WEATHER -> WeatherPanel(modifier.sharedPanel(panelKey(AutrixModule.WEATHER.name), panelScope)) { onOpenModule(AutrixModule.WEATHER) }
         DashboardWidget.VEHICLE -> VehiclePanel(preferences.drivingMode, modifier.sharedPanel(panelKey(AutrixModule.VEHICLE.name), panelScope)) { onOpenModule(AutrixModule.VEHICLE) }
     }
@@ -160,7 +160,7 @@ private fun NavigationPanel(modifier: Modifier, onOpen: () -> Unit) {
             PanelHeader("AUTRIX NAV", trailing = "OPENSTREETMAP")
             Spacer(Modifier.height(16.dp))
             Text("Where to?", style = AutrixType.Headline, color = c.ink)
-            Text("Live OpenStreetMap maps arrive in Phase 3. Until then, AUTRIX hands off to your maps app.", style = AutrixType.BodySmall, color = c.muted)
+            Text("Open the live OpenStreetMap view, or send a destination to your maps app for turn-by-turn.", style = AutrixType.BodySmall, color = c.muted)
             Spacer(Modifier.weight(1f))
             if (message != null) Text(message!!, style = AutrixType.Caption, color = c.warning, modifier = Modifier.padding(bottom = 8.dp))
             AutrixButton(
@@ -213,34 +213,6 @@ private fun InstrumentPanel(drivingMode: DrivingMode, modifier: Modifier) {
                     if (dial > 150.dp) Text(now.format(DateFormatter), style = AutrixType.BodySmall, color = c.muted)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun MediaPanel(modifier: Modifier, onOpen: () -> Unit, onOpenApps: () -> Unit) {
-    val c = AutrixTheme.colors
-    GlassPanel(modifier, onClick = onOpen, onClickLabel = "Open AUTRIX Media") {
-        Canvas(Modifier.fillMaxSize()) {
-            drawCircle(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.28f), Color.Transparent), center = Offset(size.width * 0.5f, size.height * 0.3f), radius = size.width * 0.7f), radius = size.width * 0.7f, center = Offset(size.width * 0.5f, size.height * 0.3f))
-        }
-        Column(Modifier.fillMaxSize()) {
-            PanelHeader("AUTRIX MEDIA")
-            Spacer(Modifier.height(16.dp))
-            Box(
-                Modifier.size(88.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Canvas(Modifier.fillMaxSize()) {
-                    drawRoundRect(Brush.linearGradient(listOf(Color(0xFF0F4F80), Color(0xFF071321))), cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()))
-                }
-                AutrixIcon(AutrixIcons.Media, null, c.accent, size = 36.dp)
-            }
-            Spacer(Modifier.height(16.dp))
-            Text("Nothing playing", style = AutrixType.Title, color = c.ink)
-            Text("Track info and controls link to the app that is playing in Phase 3.", style = AutrixType.BodySmall, color = c.muted)
-            Spacer(Modifier.weight(1f))
-            AutrixButton("Open apps", onClick = onOpenApps, primary = false, icon = AutrixIcons.Apps)
         }
     }
 }
