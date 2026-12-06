@@ -14,7 +14,7 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] Unit tests pass (13)
 - [ ] Owner approves mockup v2 visual design
 
-## Phase 2 — Cockpit (6/9)
+## Phase 2 — Cockpit (7/9)
 - [ ] Landscape dashboard in the approved v2 design
 - [ ] Portrait dashboard in the approved v2 design
 - [x] Dock with gliding highlight
@@ -23,7 +23,7 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] Configurable home panels (show / hide, parked only)
 - [x] Panel reordering (Systems → Order on home; parked only)
 - [x] Gesture-driven transitions (pull a screen's header down to close; Android predictive back enabled)
-- [ ] Baseline profile for fast, smooth startup
+- [x] Baseline profile for fast, smooth startup (hand-written startup profile shipped in the release APK; replace with a measured one on hardware)
 
 ## Phase 3 — Infotainment (10/10)
 - [x] OpenStreetMap map with live GPS position (osmdroid; builds, not yet run on hardware)
@@ -54,12 +54,12 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] Context-aware suggestions (on-device rules; demo data never triggers car warnings)
 - [x] Short spoken responses
 
-## Phase 6 — Finalization (4/9)
+## Phase 6 — Finalization (5/9)
 - [x] Screenshot rendering tests of the real UI (4 layouts, `docs/screenshots`)
 - [x] Compose UI interaction tests (Robolectric: theme, driving lock, dock navigation, 48dp touch targets)
 - [x] Room integration tests (in-memory database through the repositories)
 - [ ] Performance pass on low-end hardware
-- [ ] Accessibility review (started: automated 48dp touch-target check passes; TalkBack pass on hardware still to do)
+- [ ] Accessibility review (started: automated 48dp touch-target and TalkBack-label checks pass; TalkBack pass on hardware still to do)
 - [x] Security review (docs/SECURITY.md; Android lint: 0 errors)
 - [ ] Release signing and release APK (minified release APK builds; signing needs your keystore via environment variables)
 - [ ] Installation test on a real head unit

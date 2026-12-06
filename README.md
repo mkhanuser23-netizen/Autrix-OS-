@@ -24,6 +24,21 @@ Kotlin · Jetpack Compose · Material 3 (custom AUTRIX theme) · Navigation Comp
 
 Visual design and motion live only in `core:design`, so the approved mockup can be applied without touching feature logic.
 
+## What works today
+| Module | Status |
+|---|---|
+| CORE | Launcher/HOME app, cockpit dashboard, Night/Day flight themes, driving/parked mode, app drawer, panel show/hide and reorder |
+| NAV | OpenStreetMap map with your position, place search, favorites and recents, hand-off to Google Maps / Waze |
+| MEDIA | Now playing from any app (track, art, progress, play/pause/skip) via notification access |
+| VEHICLE | Read-only OBD-II over a paired Bluetooth ELM327 adapter, labelled demo mode, trouble-code reading |
+| INTELLIGENCE | Voice and text assistant, on-device commands, suggestions, spoken replies; open questions through [backend/](backend) |
+| CONNECT | Live Wi‑Fi / mobile / Bluetooth status |
+| WEATHER | Open‑Meteo forecast (no key), offline fallback clearly marked |
+| GARAGE | Vehicle profiles, active vehicle |
+| SYSTEMS | Theme, motion, driving mode, home panels, default-launcher shortcut, reset |
+
+Not yet tested on a real head unit. See [PROGRESS.md](PROGRESS.md) and [docs/SECURITY.md](docs/SECURITY.md).
+
 ## Screenshots
 Rendered from the real app by `CockpitScreenshotTest` (Robolectric): see [docs/screenshots](docs/screenshots).
 
@@ -36,7 +51,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 ./gradlew testDebugUnitTest :core:model:test   # also writes app/build/screenshots/*.png
 ```
 
-Release builds (`./gradlew assembleRelease`) are minified but unsigned until a signing configuration is added.
+Release builds (`./gradlew assembleRelease`) are minified and include a startup profile. To sign them, set `AUTRIX_KEYSTORE`, `AUTRIX_KEYSTORE_PASSWORD`, `AUTRIX_KEY_ALIAS` and `AUTRIX_KEY_PASSWORD`; otherwise the APK is unsigned.
 
 ## Install on a head unit
 1. Enable developer options and USB debugging on the head unit.

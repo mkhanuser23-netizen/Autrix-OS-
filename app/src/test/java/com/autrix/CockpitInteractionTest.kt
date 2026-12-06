@@ -110,4 +110,16 @@ class CockpitInteractionTest {
         }
         assertTrue("Touch targets under 48dp: $small", small.isEmpty())
     }
+
+    @Test fun everyTappableElementHasALabelForTalkBack() {
+        start(UserPreferences(drivingMode = DrivingMode.PARKED, dashboardWidgets = DashboardWidget.entries))
+        val unlabeled = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes().filter { n ->
+            val c = n.config
+            c.getOrNull(SemanticsProperties.Text).isNullOrEmpty() &&
+                c.getOrNull(SemanticsProperties.ContentDescription).isNullOrEmpty() &&
+                c.getOrNull(SemanticsActions.OnClick)?.label.isNullOrEmpty() &&
+                n.children.none { ch -> !ch.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty() || !ch.config.getOrNull(SemanticsProperties.ContentDescription).isNullOrEmpty() }
+        }.map { "${it.boundsInRoot}" }
+        assertTrue("Tappable elements without a label: $unlabeled", unlabeled.isEmpty())
+    }
 }

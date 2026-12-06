@@ -1,0 +1,11 @@
+# Startup profile for AUTRIX, compiled ahead of time at install by ProfileInstaller.
+# Hand-written to cover the launcher's own code on the startup and home paths.
+# Replace with a measured profile (Macrobenchmark BaselineProfileRule) once a head unit is available.
+HSPLcom/autrix/**->**(**)**
+Lcom/autrix/**;
+HSPLcom/autrix/core/design/**->**(**)**
+Lcom/autrix/core/design/**;
+HSPLcom/autrix/core/model/**->**(**)**
+Lcom/autrix/core/model/**;
+HSPLcom/autrix/core/data/**->**(**)**
+Lcom/autrix/core/data/**;
