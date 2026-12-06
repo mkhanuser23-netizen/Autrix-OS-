@@ -16,6 +16,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var media: MediaSessionRepository
     @Inject lateinit var weather: com.autrix.weather.WeatherRepository
     @Inject lateinit var connect: com.autrix.connect.ConnectRepository
+    @Inject lateinit var vehicle: com.autrix.obd.VehicleDataRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,6 +25,7 @@ class MainActivity : ComponentActivity() {
                 LocalMediaPlayback provides media,
                 com.autrix.weather.LocalWeather provides weather,
                 com.autrix.connect.LocalConnect provides connect,
+                com.autrix.obd.LocalVehicle provides vehicle,
             ) { AutrixRoot() } }
     }
 

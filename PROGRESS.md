@@ -37,14 +37,14 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] AUTRIX CONNECT: Bluetooth and Wi-Fi status (live status chip + Connect screen)
 - [x] AUTRIX WEATHER: provider and offline fallback (Open-Meteo, no API key; last report kept and marked when offline)
 
-## Phase 4 — Vehicle systems (1/7)
-- [ ] AUTRIX VEHICLE screen
-- [ ] Read-only OBD-II data interface
-- [ ] Bluetooth OBD-II adapter connection
-- [ ] Labelled demo mode
+## Phase 4 — Vehicle systems (7/7)
+- [x] AUTRIX VEHICLE screen
+- [x] Read-only OBD-II data interface (mode 01/03 only; write commands are refused in code and tested)
+- [x] Bluetooth OBD-II adapter connection (paired ELM327; not yet tested with a real adapter)
+- [x] Labelled demo mode
 - [x] Vehicle profile storage and validation
-- [ ] AUTRIX GARAGE profiles screen
-- [ ] Diagnostics
+- [x] AUTRIX GARAGE profiles screen
+- [x] Diagnostics (read stored trouble codes; never clears)
 
 ## Phase 5 — Intelligence (0/6)
 - [ ] Assistant screen

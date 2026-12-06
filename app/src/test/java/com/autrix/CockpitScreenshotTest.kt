@@ -3,7 +3,27 @@ package com.autrix
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import com.autrix.core.model.DemoVehicle
+import com.autrix.media.LocalMediaPlayback
+import com.autrix.media.MediaPlayback
+import com.autrix.media.MediaState
+import com.autrix.media.NowPlaying
+import com.autrix.obd.LocalVehicle
+import com.autrix.obd.ObdConnection
+import com.autrix.obd.PairedAdapter
+import com.autrix.obd.VehicleSource
+import com.autrix.obd.VehicleState
+import com.autrix.weather.DailyForecast
+import com.autrix.weather.LocalWeather
+import com.autrix.weather.WeatherReport
+import com.autrix.weather.WeatherSource
+import com.autrix.weather.WeatherState
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.autrix.core.model.DashboardWidget
 import com.autrix.core.model.DrivingMode
 import com.autrix.core.model.ThemeMode
@@ -60,11 +80,75 @@ class CockpitScreenshotTest {
         UserPreferences(dashboardWidgets = listOf(DashboardWidget.NAVIGATION, DashboardWidget.INSTRUMENT, DashboardWidget.MEDIA, DashboardWidget.VEHICLE)),
     )
 
-    private fun shot(name: String, prefs: UserPreferences) {
+    /** Sample sources, used only to render screenshots. The UI marks the vehicle values as demo data. */
+    private object SampleMedia : MediaPlayback {
+        override val state = MutableStateFlow<MediaState>(
+            MediaState.Active(NowPlaying("Midnight Approach", "Sample artist", "Music", "sample", true, 98_000, 232_000, 0, 0f, null)),
+        )
+        override fun refresh() = Unit
+        override fun playPause() = Unit
+        override fun next() = Unit
+        override fun previous() = Unit
+        override fun openPlayingApp() = false
+    }
+
+    private object SampleWeather : WeatherSource {
+        override val state = MutableStateFlow<WeatherState>(
+            WeatherState.Ready(
+                WeatherReport(24.0, 0, false, 9.0, System.currentTimeMillis(), listOf(DailyForecast("2026-12-07", 1, 28.0, 19.0))),
+                stale = false,
+            ),
+        )
+        override fun refreshIfStale() = Unit
+        override fun refresh() = Unit
+    }
+
+    private object DemoVehicleSource : VehicleSource {
+        override val state = MutableStateFlow(VehicleState(ObdConnection.Demo, DemoVehicle.snapshot(10_000)))
+        override fun needsBluetoothPermission() = false
+        override fun pairedAdapters() = listOf(PairedAdapter("OBDII", "00:00:00:00:00:00"))
+        override fun connect(adapter: PairedAdapter) = Unit
+        override fun startDemo() = Unit
+        override fun stop() = Unit
+        override fun readTroubleCodes() = Unit
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h720dp-land-mdpi")
+    fun landscapeWithSampleSources() = shot(
+        "home-landscape-sample-sources",
+        UserPreferences(dashboardWidgets = listOf(DashboardWidget.NAVIGATION, DashboardWidget.MEDIA, DashboardWidget.WEATHER, DashboardWidget.VEHICLE)),
+        sample = true,
+    )
+
+    @Test
+    @Config(qualifiers = "w1280dp-h720dp-land-mdpi")
+    fun vehicleScreenDemo() = shot("vehicle-demo-parked", UserPreferences(drivingMode = DrivingMode.PARKED), sample = true, openDock = "Vehicle")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h720dp-land-mdpi")
+    fun mediaScreen() = shot("media-playing", UserPreferences(), sample = true, openDock = "Media")
+
+    private fun shot(name: String, prefs: UserPreferences, sample: Boolean = false, openDock: String? = null) {
         val repo = FakePreferencesRepository().apply { state.value = prefs }
-        compose.setContent { AutrixRoot(vm = RootViewModel(repo)) }
+        compose.setContent {
+            if (sample) {
+                CompositionLocalProvider(
+                    LocalMediaPlayback provides SampleMedia,
+                    LocalWeather provides SampleWeather,
+                    LocalVehicle provides DemoVehicleSource,
+                ) { AutrixRoot(vm = RootViewModel(repo)) }
+            } else {
+                AutrixRoot(vm = RootViewModel(repo))
+            }
+        }
         compose.mainClock.advanceTimeBy(2_000)
         compose.waitForIdle()
+        if (openDock != null) {
+            compose.onAllNodesWithText(openDock).onFirst().performClick()
+            compose.mainClock.advanceTimeBy(2_000)
+            compose.waitForIdle()
+        }
         val view = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))

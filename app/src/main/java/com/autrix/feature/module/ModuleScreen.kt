@@ -41,6 +41,7 @@ fun ModuleScreen(
     vm: RootViewModel,
     panelScope: PanelTransitionScope?,
     onBack: () -> Unit,
+    onOpenModule: (AutrixModule) -> Unit = {},
 ) {
     val c = AutrixTheme.colors
     Box(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp)) {
@@ -54,6 +55,13 @@ fun ModuleScreen(
                 Spacer(Modifier.height(20.dp))
                 if (module == AutrixModule.SYSTEMS) {
                     SystemsContent(preferences, vm)
+                } else if (module == AutrixModule.VEHICLE) {
+                    com.autrix.feature.vehicle.VehicleContent(
+                        driving = preferences.drivingMode == com.autrix.core.model.DrivingMode.DRIVING,
+                        onOpenGarage = { onOpenModule(AutrixModule.GARAGE) },
+                    )
+                } else if (module == AutrixModule.GARAGE) {
+                    com.autrix.feature.garage.GarageContent(driving = preferences.drivingMode == com.autrix.core.model.DrivingMode.DRIVING)
                 } else if (module == AutrixModule.WEATHER) {
                     com.autrix.feature.weather.WeatherContent()
                 } else if (module == AutrixModule.CONNECT) {

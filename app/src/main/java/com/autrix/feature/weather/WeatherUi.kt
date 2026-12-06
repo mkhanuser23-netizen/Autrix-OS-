@@ -38,9 +38,13 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-private fun updatedLabel(r: WeatherReport, stale: Boolean): String {
+private fun updatedLabel(r: WeatherReport, stale: Boolean, short: Boolean = false): String {
     val t = Instant.ofEpochMilli(r.fetchedAtMillis).atZone(ZoneId.systemDefault()).toLocalTime().format(rememberTimeFormatter())
-    return if (stale) "LAST UPDATE $t" else "UPDATED $t"
+    return when {
+        short -> if (stale) "LAST $t" else t
+        stale -> "LAST UPDATE $t"
+        else -> "UPDATED $t"
+    }
 }
 
 @Composable
@@ -62,7 +66,7 @@ fun HomeWeatherPanel(modifier: Modifier, onOpen: () -> Unit) {
         Column(Modifier.fillMaxSize()) {
             when (val s = state) {
                 is WeatherState.Ready -> {
-                    PanelHeader("AUTRIX WEATHER", trailing = updatedLabel(s.report, s.stale))
+                    PanelHeader("AUTRIX WEATHER", trailing = updatedLabel(s.report, s.stale, short = true))
                     Spacer(Modifier.height(12.dp))
                     Text(s.report.temperatureC.degrees(), style = AutrixType.Display.copy(fontSize = 56.sp), color = c.ink)
                     Text(describeWeather(s.report.code, s.report.isDay), style = AutrixType.Body, color = c.muted)

@@ -129,7 +129,7 @@ private fun WidgetPanel(
         DashboardWidget.INSTRUMENT -> InstrumentPanel(preferences.drivingMode, modifier)
         DashboardWidget.MEDIA -> com.autrix.feature.media.HomeMediaPanel(modifier.sharedPanel(panelKey(AutrixModule.MEDIA.name), panelScope), onOpen = { onOpenModule(AutrixModule.MEDIA) }, onOpenApps = onOpenApps)
         DashboardWidget.WEATHER -> com.autrix.feature.weather.HomeWeatherPanel(modifier.sharedPanel(panelKey(AutrixModule.WEATHER.name), panelScope)) { onOpenModule(AutrixModule.WEATHER) }
-        DashboardWidget.VEHICLE -> VehiclePanel(preferences.drivingMode, modifier.sharedPanel(panelKey(AutrixModule.VEHICLE.name), panelScope)) { onOpenModule(AutrixModule.VEHICLE) }
+        DashboardWidget.VEHICLE -> com.autrix.feature.vehicle.HomeVehiclePanel(preferences.drivingMode, modifier.sharedPanel(panelKey(AutrixModule.VEHICLE.name), panelScope)) { onOpenModule(AutrixModule.VEHICLE) }
     }
 }
 
@@ -217,17 +217,3 @@ private fun InstrumentPanel(drivingMode: DrivingMode, modifier: Modifier) {
     }
 }
 
-@Composable
-private fun VehiclePanel(drivingMode: DrivingMode, modifier: Modifier, onOpen: () -> Unit) {
-    val c = AutrixTheme.colors
-    GlassPanel(modifier, onClick = onOpen, onClickLabel = "Open AUTRIX Vehicle") {
-        Column(Modifier.fillMaxSize()) {
-            PanelHeader("AUTRIX VEHICLE")
-            Spacer(Modifier.height(8.dp))
-            InfoRow("OBD-II adapter", "Not connected", valueColor = c.warning)
-            InfoRow("Engine data", "No live data", valueColor = c.muted)
-            InfoRow("Mode", if (drivingMode == DrivingMode.DRIVING) "Driving · simplified" else "Parked", valueColor = c.accent)
-            Text("Vehicle data is read-only and never invented.", style = AutrixType.Caption.copy(fontWeight = FontWeight.Normal), color = c.muted)
-        }
-    }
-}

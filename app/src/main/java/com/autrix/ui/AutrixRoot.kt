@@ -148,6 +148,7 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
                                         vm = vm,
                                         panelScope = PanelTransitionScope(this@SharedTransitionLayout, this),
                                         onBack = { nav.openKey(HOME) },
+                                        onOpenModule = { nav.openKey(it.name) },
                                     )
                                 }
                                 composable<AppsRoute> {
