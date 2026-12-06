@@ -54,6 +54,10 @@ fun ModuleScreen(
                 Spacer(Modifier.height(20.dp))
                 if (module == AutrixModule.SYSTEMS) {
                     SystemsContent(preferences, vm)
+                } else if (module == AutrixModule.WEATHER) {
+                    com.autrix.feature.weather.WeatherContent()
+                } else if (module == AutrixModule.CONNECT) {
+                    com.autrix.feature.connect.ConnectContent()
                 } else if (module == AutrixModule.MEDIA) {
                     com.autrix.feature.media.MediaContent()
                 } else if (module == AutrixModule.NAV) {

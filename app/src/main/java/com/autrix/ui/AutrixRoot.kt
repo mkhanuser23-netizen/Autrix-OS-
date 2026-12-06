@@ -117,6 +117,7 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
                         compact = compact,
                         onToggleTheme = { vm.toggleTheme(night) },
                         onToggleDriving = vm::toggleDrivingMode,
+                        onOpenConnect = { nav.openKey(AutrixModule.CONNECT.name) },
                     )
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         SharedTransitionLayout(Modifier.fillMaxSize()) {
@@ -189,7 +190,7 @@ private fun NavHostController.openKey(key: String) {
 }
 
 @Composable
-private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit) {
+private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
     val c = AutrixTheme.colors
     val now by rememberNow()
     val timeFormat = rememberTimeFormatter()
@@ -209,6 +210,7 @@ private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, onT
             )
             if (!compact) Text("Automotive Intelligence System", style = AutrixType.Caption, color = c.muted)
         }
+        com.autrix.feature.connect.ConnectChip(compact = compact, onClick = onOpenConnect)
         StatusChip(
             text = if (driving) "Driving" else "Parked",
             icon = if (driving) AutrixIcons.Steering else AutrixIcons.Parked,

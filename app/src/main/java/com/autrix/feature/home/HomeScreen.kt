@@ -128,7 +128,7 @@ private fun WidgetPanel(
         DashboardWidget.NAVIGATION -> NavigationPanel(modifier.sharedPanel(panelKey(AutrixModule.NAV.name), panelScope)) { onOpenModule(AutrixModule.NAV) }
         DashboardWidget.INSTRUMENT -> InstrumentPanel(preferences.drivingMode, modifier)
         DashboardWidget.MEDIA -> com.autrix.feature.media.HomeMediaPanel(modifier.sharedPanel(panelKey(AutrixModule.MEDIA.name), panelScope), onOpen = { onOpenModule(AutrixModule.MEDIA) }, onOpenApps = onOpenApps)
-        DashboardWidget.WEATHER -> WeatherPanel(modifier.sharedPanel(panelKey(AutrixModule.WEATHER.name), panelScope)) { onOpenModule(AutrixModule.WEATHER) }
+        DashboardWidget.WEATHER -> com.autrix.feature.weather.HomeWeatherPanel(modifier.sharedPanel(panelKey(AutrixModule.WEATHER.name), panelScope)) { onOpenModule(AutrixModule.WEATHER) }
         DashboardWidget.VEHICLE -> VehiclePanel(preferences.drivingMode, modifier.sharedPanel(panelKey(AutrixModule.VEHICLE.name), panelScope)) { onOpenModule(AutrixModule.VEHICLE) }
     }
 }
@@ -213,19 +213,6 @@ private fun InstrumentPanel(drivingMode: DrivingMode, modifier: Modifier) {
                     if (dial > 150.dp) Text(now.format(DateFormatter), style = AutrixType.BodySmall, color = c.muted)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun WeatherPanel(modifier: Modifier, onOpen: () -> Unit) {
-    val c = AutrixTheme.colors
-    GlassPanel(modifier, onClick = onOpen, onClickLabel = "Open AUTRIX Weather") {
-        Column(Modifier.fillMaxSize()) {
-            PanelHeader("AUTRIX WEATHER")
-            Spacer(Modifier.height(12.dp))
-            Text("—°", style = AutrixType.Display.copy(fontSize = 56.sp), color = c.muted)
-            Text("No weather service connected yet.", style = AutrixType.BodySmall, color = c.muted)
         }
     }
 }

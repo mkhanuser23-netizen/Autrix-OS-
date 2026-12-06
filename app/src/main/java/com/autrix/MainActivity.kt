@@ -14,16 +14,24 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var media: MediaSessionRepository
+    @Inject lateinit var weather: com.autrix.weather.WeatherRepository
+    @Inject lateinit var connect: com.autrix.connect.ConnectRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { CompositionLocalProvider(LocalMediaPlayback provides media) { AutrixRoot() } }
+        setContent { CompositionLocalProvider(
+                LocalMediaPlayback provides media,
+                com.autrix.weather.LocalWeather provides weather,
+                com.autrix.connect.LocalConnect provides connect,
+            ) { AutrixRoot() } }
     }
 
     override fun onResume() {
         super.onResume()
         // Picks up notification access granted in Settings and any session that started meanwhile.
         media.refresh()
+        connect.start()
+        weather.refreshIfStale()
     }
 }

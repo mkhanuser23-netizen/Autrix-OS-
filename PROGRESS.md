@@ -25,7 +25,7 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [ ] Gesture-driven transitions (drag to dismiss, swipe back)
 - [ ] Baseline profile for fast, smooth startup
 
-## Phase 3 — Infotainment (7/10)
+## Phase 3 — Infotainment (9/10)
 - [x] OpenStreetMap map with live GPS position (osmdroid; builds, not yet run on hardware)
 - [x] Location permission flow
 - [ ] Destination search
@@ -34,8 +34,8 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] Destination hand-off to Google Maps / Waze
 - [x] Media session: now playing and controls (from any playing app; not yet run on hardware)
 - [x] Notification-access permission flow for media
-- [ ] AUTRIX CONNECT: Bluetooth and Wi-Fi status
-- [ ] AUTRIX WEATHER: provider and offline fallback
+- [x] AUTRIX CONNECT: Bluetooth and Wi-Fi status (live status chip + Connect screen)
+- [x] AUTRIX WEATHER: provider and offline fallback (Open-Meteo, no API key; last report kept and marked when offline)
 
 ## Phase 4 — Vehicle systems (1/7)
 - [ ] AUTRIX VEHICLE screen
