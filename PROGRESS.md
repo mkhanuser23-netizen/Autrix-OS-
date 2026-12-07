@@ -2,7 +2,7 @@
 
 Percentages are **checklist-based**: finished items ÷ all items in that phase. Items differ in size, so treat them as a guide, not a time estimate.
 
-## Phase 1 — Foundation (9/10)
+## Phase 1 — Foundation (10/10)
 - [x] Inspect development environment (JDK 21, Gradle 8.14.3, Android SDK 36)
 - [x] Android project with Gradle Kotlin DSL and version catalog
 - [x] Modular architecture: `app`, `core:model`, `core:design`, `core:data`
@@ -12,7 +12,7 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] Persistence foundation: DataStore preferences, Room database (vehicles, destinations)
 - [x] Debug APK builds
 - [x] Unit tests pass (13)
-- [ ] Owner approves mockup v2 visual design
+- [x] Owner approves mockup v2 visual design
 
 ## Phase 2 — Cockpit (7/9)
 - [ ] Landscape dashboard in the approved v2 design
