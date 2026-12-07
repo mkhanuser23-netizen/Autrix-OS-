@@ -11,12 +11,12 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 
-/** Device time, ticking on each second boundary. */
+/** Device time, ticking on each minute boundary (the clock shows hours and minutes only). */
 @Composable
 fun rememberNow(): State<LocalDateTime> = produceState(LocalDateTime.now()) {
     while (true) {
         value = LocalDateTime.now()
-        delay(1000L - System.currentTimeMillis() % 1000L)
+        delay(60_000L - System.currentTimeMillis() % 60_000L)
     }
 }
 

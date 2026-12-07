@@ -220,9 +220,6 @@ private fun NavHostController.openKey(key: String) {
 @Composable
 private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, showTape: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
     val c = AutrixTheme.colors
-    val now by rememberNow()
-    val timeFormat = rememberTimeFormatter()
-    val motion by LocalMotion.current.state.collectAsStateWithLifecycle()
     Row(
         Modifier.fillMaxWidth().height(if (compact) 64.dp else 80.dp).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -240,19 +237,16 @@ private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, sho
             if (!compact) Text("Automotive Intelligence System", style = AutrixType.Caption, color = c.muted)
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            if (showTape) HeadingTape((motion.headingDeg as? Reading.Live)?.value, Modifier.width(360.dp).height(52.dp))
+            if (showTape) LiveHeadingTape(Modifier.width(360.dp).height(52.dp))
         }
-        com.autrix.feature.connect.StatusIcons(gpsFix = motion.gpsFix, onClick = onOpenConnect)
+        LiveStatusIcons(onOpenConnect)
         StatusChip(
             text = if (driving) "Driving" else "Parked",
             icon = if (driving) AutrixIcons.Steering else AutrixIcons.Parked,
             color = if (driving) c.accent else c.positive,
             onClick = onToggleDriving,
         )
-        Column(horizontalAlignment = Alignment.End) {
-            Text(now.format(timeFormat), style = AutrixType.Clock, color = c.ink)
-            if (!compact) Text(now.format(DateFormatter), style = AutrixType.Caption, color = c.muted)
-        }
+        StatusClock(compact)
         val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         val scale = rememberPressScale(interaction, 0.92f)
         Box(
@@ -268,6 +262,30 @@ private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, sho
         ) {
             AutrixIcon(if (night) AutrixIcons.Moon else AutrixIcons.Sun, null, c.accent, size = 22.dp)
         }
+    }
+}
+
+// GPS and clock updates recompose only these small pieces, not the whole status bar.
+@Composable
+private fun LiveHeadingTape(modifier: Modifier) {
+    val motion by LocalMotion.current.state.collectAsStateWithLifecycle()
+    HeadingTape((motion.headingDeg as? Reading.Live)?.value, modifier)
+}
+
+@Composable
+private fun LiveStatusIcons(onOpenConnect: () -> Unit) {
+    val motion by LocalMotion.current.state.collectAsStateWithLifecycle()
+    com.autrix.feature.connect.StatusIcons(gpsFix = motion.gpsFix, onClick = onOpenConnect)
+}
+
+@Composable
+private fun StatusClock(compact: Boolean) {
+    val c = AutrixTheme.colors
+    val now by rememberNow()
+    val timeFormat = rememberTimeFormatter()
+    Column(horizontalAlignment = Alignment.End) {
+        Text(now.format(timeFormat), style = AutrixType.Clock, color = c.ink)
+        if (!compact) Text(now.format(DateFormatter), style = AutrixType.Caption, color = c.muted)
     }
 }
 
