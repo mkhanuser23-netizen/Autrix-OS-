@@ -73,6 +73,15 @@ class CockpitScreenshotTest {
     @Config(qualifiers = "w800dp-h480dp-land-mdpi")
     fun smallLandscape() = shot("home-landscape-800x480", UserPreferences())
 
+    // The emulated 1280x720 head unit at double density: only 640x360dp, minus Android's bars.
+    @Test
+    @Config(qualifiers = "w640dp-h330dp-land-xhdpi")
+    fun tinyLandscape() = shot("home-landscape-640x330dp", UserPreferences())
+
+    @Test
+    @Config(qualifiers = "w360dp-h600dp-port-xhdpi")
+    fun tinyPortrait() = shot("home-portrait-360x600dp", UserPreferences())
+
     @Test
     @Config(qualifiers = "w720dp-h1280dp-port-mdpi")
     fun portraitNight() = shot(

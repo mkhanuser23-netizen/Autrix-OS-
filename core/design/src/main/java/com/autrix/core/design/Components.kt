@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -266,7 +267,8 @@ fun AutrixDock(items: List<DockItem>, selectedIndex: Int, onSelect: (DockItem) -
                         .weight(1f)
                         .fillMaxHeight()
                         .graphicsLayer { scaleX = scale; scaleY = scale }
-                        .semantics { this.selected = selected }
+                        // Icon-only dock (narrow screens) still tells TalkBack which tab this is.
+                        .semantics { this.selected = selected; if (!showLabels) contentDescription = item.label }
                         .clickable(interactionSource = interaction, indication = null, role = Role.Tab, onClickLabel = item.label) { onSelect(item) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -284,7 +286,7 @@ fun AutrixDock(items: List<DockItem>, selectedIndex: Int, onSelect: (DockItem) -
 
 /** Small rounded status chip, optionally tappable. */
 @Composable
-fun StatusChip(text: String, icon: String?, color: Color, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+fun StatusChip(text: String, icon: String?, color: Color, modifier: Modifier = Modifier, iconOnly: Boolean = false, onClick: (() -> Unit)? = null) {
     val c = AutrixTheme.colors
     val shape = RoundedCornerShape(24.dp)
     val interaction = remember { MutableInteractionSource() }
@@ -297,11 +299,12 @@ fun StatusChip(text: String, icon: String?, color: Color, modifier: Modifier = M
             .background(c.panelStrong)
             .border(1.dp, c.line, shape)
             .then(if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp),
+            .then(if (iconOnly) Modifier.widthIn(min = 48.dp).semantics { contentDescription = text } else Modifier)
+            .padding(horizontal = if (iconOnly) 14.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         if (icon != null) AutrixIcon(icon, null, color, size = 18.dp)
-        Text(text, style = AutrixType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = color, maxLines = 1)
+        if (!iconOnly) Text(text, style = AutrixType.BodySmall.copy(fontWeight = FontWeight.SemiBold), color = color, maxLines = 1)
     }
 }

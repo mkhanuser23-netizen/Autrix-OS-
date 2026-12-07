@@ -135,12 +135,14 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
             BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                 val landscape = maxWidth > maxHeight
                 val compact = maxHeight < 560.dp || maxWidth < 600.dp
+                val narrow = maxWidth < 480.dp
                 val dockItems = if (landscape) LandscapeDock else PortraitDock
                 Column(Modifier.fillMaxSize()) {
                     TopStatusBar(
                         night = night,
                         driving = prefs.drivingMode == DrivingMode.DRIVING,
                         compact = compact,
+                        narrow = narrow,
                         onToggleTheme = { vm.toggleTheme(night) },
                         onToggleDriving = vm::toggleDrivingMode,
                         onOpenConnect = { nav.openKey(AutrixModule.CONNECT.name) },
@@ -218,12 +220,13 @@ private fun NavHostController.openKey(key: String) {
 }
 
 @Composable
-private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, showTape: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
+private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, narrow: Boolean, showTape: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
     val c = AutrixTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(if (compact) 64.dp else 80.dp).padding(horizontal = 24.dp),
+        // Narrow screens (phones, small portrait head units) keep the clock and drop the extras.
+        Modifier.fillMaxWidth().height(if (compact) 64.dp else 80.dp).padding(horizontal = if (narrow) 16.dp else 24.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (narrow) 10.dp else 16.dp),
     ) {
         Column {
             Text(
@@ -239,28 +242,31 @@ private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, sho
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             if (showTape) LiveHeadingTape(Modifier.width(360.dp).height(52.dp))
         }
-        LiveStatusIcons(onOpenConnect)
+        if (!narrow) LiveStatusIcons(onOpenConnect)
         StatusChip(
+            iconOnly = narrow,
             text = if (driving) "Driving" else "Parked",
             icon = if (driving) AutrixIcons.Steering else AutrixIcons.Parked,
             color = if (driving) c.accent else c.positive,
             onClick = onToggleDriving,
         )
         StatusClock(compact)
-        val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-        val scale = rememberPressScale(interaction, 0.92f)
-        Box(
-            Modifier
-                .graphicsLayer { scaleX = scale; scaleY = scale }
-                .size(52.dp)
-                .clip(CircleShape)
-                .background(c.panelStrong)
-                .border(1.dp, c.line, CircleShape)
-                .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = if (night) "Switch to Day flight" else "Switch to Night flight", onClick = onToggleTheme)
-                .semantics { contentDescription = if (night) "Night flight theme" else "Day flight theme" },
-            contentAlignment = Alignment.Center,
-        ) {
-            AutrixIcon(if (night) AutrixIcons.Moon else AutrixIcons.Sun, null, c.accent, size = 22.dp)
+        if (!narrow) {
+            val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            val scale = rememberPressScale(interaction, 0.92f)
+            Box(
+                Modifier
+                    .graphicsLayer { scaleX = scale; scaleY = scale }
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(c.panelStrong)
+                    .border(1.dp, c.line, CircleShape)
+                    .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = if (night) "Switch to Day flight" else "Switch to Night flight", onClick = onToggleTheme)
+                    .semantics { contentDescription = if (night) "Night flight theme" else "Day flight theme" },
+                contentAlignment = Alignment.Center,
+            ) {
+                AutrixIcon(if (night) AutrixIcons.Moon else AutrixIcons.Sun, null, c.accent, size = 22.dp)
+            }
         }
     }
 }

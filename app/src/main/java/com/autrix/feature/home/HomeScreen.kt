@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +55,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -122,12 +124,18 @@ private fun LandscapeCockpit(
     onOpenModule: (AutrixModule) -> Unit,
     onOpenApps: () -> Unit,
 ) {
+  BoxWithConstraints(Modifier.fillMaxSize()) {
     // Weather sits under the speed dial when both are shown, as in the approved v2 design.
-    val weatherUnderDial = DashboardWidget.INSTRUMENT in widgets && DashboardWidget.WEATHER in widgets
-    val columns = widgets.filterNot { it == DashboardWidget.WEATHER && weatherUnderDial }
+    // On short screens there is no room under the dial; on short and narrow screens weather then
+    // leaves the home screen (it is one tap away in the dock) so the other panels stay readable.
+    val both = DashboardWidget.INSTRUMENT in widgets && DashboardWidget.WEATHER in widgets
+    val weatherUnderDial = both && maxHeight >= 300.dp
+    val dropWeather = both && !weatherUnderDial && maxWidth < 900.dp
+    val columns = widgets.filterNot { it == DashboardWidget.WEATHER && (weatherUnderDial || dropWeather) }
+    val tight = maxWidth < 900.dp
     Row(
-        Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        Modifier.fillMaxSize().padding(horizontal = if (tight) 16.dp else 24.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (tight) 12.dp else 16.dp),
     ) {
         columns.forEach { w ->
             val m = Modifier.weight(
@@ -141,6 +149,7 @@ private fun LandscapeCockpit(
             Widget(w, m, preferences, panelScope, onOpenModule, onOpenApps, weatherUnderDial, wide = false)
         }
     }
+  }
 }
 
 @Composable
@@ -151,27 +160,33 @@ private fun PortraitCockpit(
     onOpenModule: (AutrixModule) -> Unit,
     onOpenApps: () -> Unit,
 ) {
-    val w: (DashboardWidget) -> Boolean = { it in widgets }
+  BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Short portrait screens: weather leaves the home screen (one tap away in the dock) and the
+    // panels share the height more evenly so media and vehicle stay readable.
+    val short = maxHeight < 560.dp
+    val w: (DashboardWidget) -> Boolean = { it in widgets && !(short && it == DashboardWidget.WEATHER && DashboardWidget.INSTRUMENT in widgets) }
+    val gap = if (short) 12.dp else 16.dp
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        Modifier.fillMaxSize().padding(horizontal = if (short) 16.dp else 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(gap),
     ) {
         if (w(DashboardWidget.NAVIGATION)) {
-            Widget(DashboardWidget.NAVIGATION, Modifier.fillMaxWidth().weight(1.25f), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
+            Widget(DashboardWidget.NAVIGATION, Modifier.fillMaxWidth().weight(if (short) 1f else 1.25f), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
         }
         if (w(DashboardWidget.INSTRUMENT) || w(DashboardWidget.WEATHER)) {
-            Row(Modifier.fillMaxWidth().weight(0.8f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.fillMaxWidth().weight(0.8f), horizontalArrangement = Arrangement.spacedBy(gap)) {
                 if (w(DashboardWidget.INSTRUMENT)) Widget(DashboardWidget.INSTRUMENT, Modifier.weight(1f).fillMaxHeight(), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
                 if (w(DashboardWidget.WEATHER)) Widget(DashboardWidget.WEATHER, Modifier.weight(1f).fillMaxHeight(), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
             }
         }
         if (w(DashboardWidget.MEDIA)) {
-            Widget(DashboardWidget.MEDIA, Modifier.fillMaxWidth().weight(0.62f), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
+            Widget(DashboardWidget.MEDIA, Modifier.fillMaxWidth().weight(if (short) 0.75f else 0.62f), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
         }
         if (w(DashboardWidget.VEHICLE)) {
             Widget(DashboardWidget.VEHICLE, Modifier.fillMaxWidth().weight(0.6f), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
         }
     }
+  }
 }
 
 @Composable
@@ -210,7 +225,7 @@ private fun NavPanel(modifier: Modifier, onOpen: () -> Unit) {
     val context = LocalContext.current
     val shape = RoundedCornerShape(22.dp)
     var mapsError by remember { mutableStateOf<String?>(null) }
-    Box(
+    BoxWithConstraints(
         modifier
             .clip(shape)
             .background(Brush.verticalGradient(if (c.isNight) listOf(Color(0xFF0A1B2D), Color(0xFF08182A)) else listOf(Color(0xFFEEF6FC), Color(0xFFE4F0F9))))
@@ -220,26 +235,30 @@ private fun NavPanel(modifier: Modifier, onOpen: () -> Unit) {
         OsmMapIfLive(showMyLocation = context.locationAllowed(), night = c.isNight, modifier = Modifier.fillMaxSize())
         // The preview is not interactive: a tap anywhere opens AUTRIX NAV.
         Box(Modifier.fillMaxSize().clickable(role = Role.Button, onClickLabel = "Open AUTRIX Nav", onClick = onOpen))
+        // Small panels: smaller compass (none when very narrow), title-only card, shorter button.
+        val small = maxWidth < 340.dp || maxHeight < 260.dp
+        val compass = when { maxWidth < 240.dp -> 0.dp; small -> 56.dp; else -> 84.dp }
+        val pad = if (small) 12.dp else 16.dp
         Column(
             Modifier
                 .align(Alignment.TopStart)
-                .padding(16.dp)
-                .padding(end = 100.dp)
+                .padding(pad)
+                .padding(end = if (compass > 0.dp) compass + pad else 0.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(c.panelStrong)
                 .border(1.dp, c.line, RoundedCornerShape(16.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            Text("AUTRIX NAV", style = AutrixType.Label, color = c.muted)
-            Text("Where to?", style = AutrixType.Title, color = c.ink)
-            Text("Search OpenStreetMap or pick a saved place", style = AutrixType.Caption, color = c.muted)
+            if (!small) Text("AUTRIX NAV", style = AutrixType.Label, color = c.muted)
+            Text("Where to?", style = AutrixType.Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!small) Text("Search OpenStreetMap or pick a saved place", style = AutrixType.Caption, color = c.muted)
         }
-        NorthIndicator(Modifier.align(Alignment.TopEnd).padding(16.dp).size(84.dp))
-        Column(Modifier.align(Alignment.BottomStart).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (compass > 0.dp) NorthIndicator(Modifier.align(Alignment.TopEnd).padding(pad).size(compass), small)
+        Column(Modifier.align(Alignment.BottomStart).padding(pad), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (mapsError != null) Text(mapsError!!, style = AutrixType.Caption, color = c.warning)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AutrixButton("Go", onClick = onOpen, icon = AutrixIcons.Nav)
-                AutrixButton("Maps app", onClick = {
+                AutrixButton(if (small) "Maps" else "Maps app", onClick = {
                     mapsError = try {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); null
                     } catch (e: ActivityNotFoundException) {
@@ -265,7 +284,7 @@ private fun MapGrid(modifier: Modifier) {
 }
 
 @Composable
-private fun NorthIndicator(modifier: Modifier) {
+private fun NorthIndicator(modifier: Modifier, small: Boolean = false) {
     val c = AutrixTheme.colors
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
@@ -291,7 +310,7 @@ private fun NorthIndicator(modifier: Modifier) {
             }
             drawPath(needle, c.accent)
         }
-        Text("N", style = AutrixType.Readout.copy(fontSize = 13.sp, letterSpacing = 0.sp), color = c.ink, modifier = Modifier.padding(top = 30.dp))
+        Text("N", style = AutrixType.Readout.copy(fontSize = if (small) 11.sp else 13.sp, letterSpacing = 0.sp), color = c.ink, modifier = Modifier.padding(top = if (small) 20.dp else 30.dp))
     }
 }
 
@@ -339,7 +358,7 @@ private fun InstrumentPanel(modifier: Modifier, withWeather: Boolean, onOpenVehi
                         style = AutrixType.Display.copy(fontSize = (dial.value * 0.26f).coerceIn(36f, 88f).sp, lineHeight = (dial.value * 0.28f).coerceIn(40f, 92f).sp),
                         color = if (src.kmh == null) c.muted else c.ink,
                     )
-                    Text(src.label, style = AutrixType.Caption, color = if (src.demo) c.warning else c.muted, textAlign = TextAlign.Center)
+                    Text(src.label, style = AutrixType.Caption, color = if (src.demo) c.warning else c.muted, textAlign = TextAlign.Center, maxLines = 3, modifier = Modifier.widthIn(max = dial * 0.62f))
                     if (dial > 190.dp) {
                         Spacer(Modifier.height(10.dp))
                         Text(

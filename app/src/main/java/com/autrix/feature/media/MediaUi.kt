@@ -180,11 +180,19 @@ private fun openNotificationAccess(context: android.content.Context) {
 }
 
 @Composable
-private fun AccessExplainer(compact: Boolean) {
+private fun AccessExplainer(compact: Boolean, inRow: Boolean = false) {
     val c = AutrixTheme.colors
     val context = LocalContext.current
+    if (inRow) {
+        // Short, wide panels: message on the left, button on the right.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text("Show what's playing", style = AutrixType.Title, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            AutrixButton("Allow", onClick = { openNotificationAccess(context) })
+        }
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Show what's playing", style = AutrixType.Title, color = c.ink)
+        Text("Show what's playing", style = AutrixType.Title, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (!compact) {
             Text(
                 "Android asks for notification access so AUTRIX can show the track and offer play, pause and skip. AUTRIX does not read, store or send your notifications.",
@@ -296,6 +304,9 @@ fun HomeMediaPanel(modifier: Modifier, onOpen: () -> Unit, onOpenApps: () -> Uni
         ) { s ->
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val short = maxHeight < 300.dp
+                val tiny = maxHeight < 210.dp
+                val panelHeight = maxHeight
+                val appsLabel = if (maxWidth < 220.dp) "Apps" else "Open apps"
                 val artSide = minOf(maxHeight, 180.dp)
                 when (s) {
                     is MediaState.Active -> {
@@ -320,27 +331,42 @@ fun HomeMediaPanel(modifier: Modifier, onOpen: () -> Unit, onOpenApps: () -> Uni
                                     Spacer(Modifier.height(14.dp))
                                     info()
                                 }
-                                Spacer(Modifier.height(12.dp))
-                                TickProgress(p)
+                                if (!tiny) {
+                                    Spacer(Modifier.height(12.dp))
+                                    TickProgress(p)
+                                }
                                 Spacer(Modifier.height(8.dp))
                                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Controls(p, media, big = false) }
                             }
                         }
                     }
                     MediaState.NoAccess -> Column(Modifier.fillMaxSize()) {
-                        PanelHeader("AUTRIX MEDIA")
+                        if (!tiny) PanelHeader("AUTRIX MEDIA")
                         Spacer(Modifier.weight(1f))
-                        AccessExplainer(compact = short)
+                        AccessExplainer(compact = short, inRow = wide && short)
+                        if (tiny) Spacer(Modifier.weight(1f))
                     }
-                    MediaState.Idle -> Column(Modifier.fillMaxSize()) {
-                        PanelHeader("AUTRIX MEDIA")
-                        Spacer(Modifier.height(14.dp))
+                    MediaState.Idle -> if (wide && short) {
+                        // Short, wide panel (small portrait screens): text left, button right.
+                        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                if (panelHeight >= 120.dp) PanelHeader("AUTRIX MEDIA")
+                                Text("Nothing playing", style = AutrixType.Title, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                if (panelHeight >= 150.dp) Text("Start music in any app.", style = AutrixType.BodySmall, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            AutrixButton(appsLabel, onClick = onOpenApps, primary = false, icon = AutrixIcons.Apps)
+                        }
+                    } else Column(Modifier.fillMaxSize()) {
+                        if (!tiny) {
+                            PanelHeader("AUTRIX MEDIA")
+                            Spacer(Modifier.height(14.dp))
+                        }
                         if (!short && !wide) ArtCard(null, Modifier.fillMaxWidth().weight(1f)) else Spacer(Modifier.weight(1f))
                         Spacer(Modifier.height(14.dp))
-                        Text("Nothing playing", style = AutrixType.Title, color = c.ink)
-                        Text("Start music in any app and it appears here.", style = AutrixType.BodySmall, color = c.muted)
+                        Text("Nothing playing", style = AutrixType.Title, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (!tiny) Text("Start music in any app and it appears here.", style = AutrixType.BodySmall, color = c.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(12.dp))
-                        AutrixButton("Open apps", onClick = onOpenApps, primary = false, icon = AutrixIcons.Apps)
+                        AutrixButton(appsLabel, onClick = onOpenApps, primary = false, icon = AutrixIcons.Apps)
                     }
                 }
             }

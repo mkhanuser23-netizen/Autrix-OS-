@@ -9,15 +9,26 @@ R="$OUT/REPORT.md"
 fail=0
 note() { echo "$*" | tee -a "$R"; }
 
-tap_text() { # tap the first on-screen element whose text is exactly $1
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
-  python3 - "$1" "$OUT/ui.xml" <<'PY' | { read -r x y && adb shell input tap "$x" "$y"; }
-import re,sys
-t,p=sys.argv[1],sys.argv[2]
-for m in re.finditer(r'<node [^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',open(p).read()):
-    if m.group(1)==t:
-        a,b,c,d=map(int,m.groups()[1:]); print((a+c)//2,(b+d)//2); break
-PY
+dump_ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1; }
+open_tab() { # tap a dock tab by its label, then confirm the dock shows it as selected
+  dump_ui
+  local xy; xy=$(python3 scripts/ci-tap.py "$OUT/ui.xml" "$1") || return 1
+  adb shell input tap $xy; sleep 3
+  dump_ui; python3 scripts/ci-tap.py "$OUT/ui.xml" "$1" --selected
+}
+landscape() { # rotation numbers differ between devices: pick the one that gives a wide screen
+  for r in 0 1 2 3; do
+    adb shell settings put system user_rotation $r; sleep 3
+    adb exec-out screencap -p > "$OUT/.probe.png"
+    python3 -c "import struct,sys;d=open(sys.argv[1],'rb').read(24);w,h=struct.unpack('>II',d[16:24]);sys.exit(0 if w>h else 1)" "$OUT/.probe.png" && { LAND=$r; return 0; }
+  done; return 1
+}
+portrait() {
+  for r in 0 1 2 3; do
+    adb shell settings put system user_rotation $r; sleep 3
+    adb exec-out screencap -p > "$OUT/.probe.png"
+    python3 -c "import struct,sys;d=open(sys.argv[1],'rb').read(24);w,h=struct.unpack('>II',d[16:24]);sys.exit(0 if h>w else 1)" "$OUT/.probe.png" && return 0
+  done; return 1
 }
 
 note "# AUTRIX emulator report"
@@ -31,11 +42,11 @@ if adb install -r app/build/outputs/apk/debug/app-debug.apk >/dev/null; then not
 adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION 2>/dev/null || true
 adb emu geo fix 55.2708 25.2048 >/dev/null 2>&1 || true   # emulator test position (Dubai), only for this check
 adb shell settings put system accelerometer_rotation 0
-adb shell settings put system user_rotation 1   # landscape
 adb logcat -c
 
 note ""; note "## Startup"
 adb shell am force-stop $PKG
+landscape || note "- Could not rotate to landscape"
 START=$(adb shell am start -W -n $PKG/com.autrix.MainActivity | tr -d '\r')
 note "- Cold start: $(echo "$START" | grep -o 'TotalTime: [0-9]*' | sed 's/TotalTime: //') ms"
 sleep 6
@@ -44,19 +55,24 @@ adb exec-out screencap -p > "$OUT/home-landscape.png"
 note ""; note "## Every screen, tapped through the dock"
 adb shell dumpsys gfxinfo $PKG reset >/dev/null
 for s in Nav Media Vehicle Assistant Weather Apps Systems Home; do
-  tap_text "$s"; sleep 3
+  if open_tab "$s"; then note "- $s: opened (dock shows it selected)"
+  else note "- $s: **did not open**"; fail=1; fi
   adb exec-out screencap -p > "$OUT/screen-$(echo $s | tr A-Z a-z).png"
-  note "- $s: opened"
 done
 adb shell dumpsys gfxinfo $PKG > "$OUT/frames.txt"
 note ""; note "## Smoothness while moving between screens"
+note "(The emulator draws with software, not a graphics chip, so these numbers are far slower than real hardware and only useful for spotting big changes.)"
 grep -E "Total frames rendered|Janky frames|50th percentile|90th percentile|99th percentile" "$OUT/frames.txt" | sed 's/^/- /' | tee -a "$R"
 
 note ""; note "## Portrait"
-adb shell settings put system user_rotation 0; sleep 4
-adb exec-out screencap -p > "$OUT/home-portrait.png"
-note "- Rotated to portrait: screenshot saved"
-adb shell settings put system user_rotation 1; sleep 3
+if portrait; then
+  sleep 2; adb exec-out screencap -p > "$OUT/home-portrait.png"
+  for s in Nav Home; do
+    if open_tab "$s"; then note "- Portrait dock, $s: opened"; else note "- Portrait dock, $s: **did not open**"; fail=1; fi
+  done
+  adb exec-out screencap -p > "$OUT/home-portrait.png"
+else note "- Could not rotate to portrait"; fail=1; fi
+landscape >/dev/null; sleep 2
 
 note ""; note "## Memory"
 adb shell dumpsys meminfo $PKG > "$OUT/memory.txt"
@@ -98,6 +114,6 @@ for p in glob.glob(sys.argv[1]+"/*benchmarkData.json"):
         for k,v in b.get("sampledMetrics",{}).items():
             print(f"- {b['name']} · {k}: p50 {v.get('P50',0):.1f}, p90 {v.get('P90',0):.1f}, p99 {v.get('P99',0):.1f}")
 PY
-rm -f "$OUT/ui.xml"
+rm -f "$OUT/ui.xml" "$OUT/.probe.png"
 note ""; note "Result: $([ $fail = 0 ] && echo PASS || echo FAIL)"
 exit $fail
