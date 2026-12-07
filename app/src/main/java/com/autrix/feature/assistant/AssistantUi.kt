@@ -286,27 +286,28 @@ private fun AskField(onSubmit: (String) -> Unit) {
     val c = AutrixTheme.colors
     var text by rememberSaveable { mutableStateOf("") }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(
-            Modifier
+        BasicTextField(
+            value = text,
+            onValueChange = { text = it.take(300) },
+            singleLine = true,
+            textStyle = AutrixType.Body.copy(color = c.ink),
+            cursorBrush = SolidColor(c.accent),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { onSubmit(text); text = "" }),
+            // The whole 52dp box is the field, so it is easy to hit and TalkBack names it.
+            modifier = Modifier
                 .weight(1f)
                 .heightIn(min = 52.dp)
                 .background(c.panelStrong, RoundedCornerShape(16.dp))
                 .border(1.dp, c.line, RoundedCornerShape(16.dp))
-                .padding(horizontal = 16.dp),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            if (text.isEmpty()) Text("Or type a question (parked)", style = AutrixType.Body, color = c.muted)
-            BasicTextField(
-                value = text,
-                onValueChange = { text = it.take(300) },
-                singleLine = true,
-                textStyle = AutrixType.Body.copy(color = c.ink),
-                cursorBrush = SolidColor(c.accent),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { onSubmit(text); text = "" }),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+                .semantics { contentDescription = "Type a question for the assistant" },
+            decorationBox = { inner ->
+                Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+                    if (text.isEmpty()) Text("Or type a question (parked)", style = AutrixType.Body, color = c.muted)
+                    inner()
+                }
+            },
+        )
         AutrixButton("Ask", onClick = { onSubmit(text); text = "" }, enabled = text.isNotBlank(), icon = AutrixIcons.Assistant)
     }
 }

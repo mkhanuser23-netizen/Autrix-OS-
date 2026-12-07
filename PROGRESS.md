@@ -59,7 +59,7 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] Compose UI interaction tests (Robolectric: theme, driving lock, dock navigation, 48dp touch targets)
 - [x] Room integration tests (in-memory database through the repositories)
 - [ ] Performance pass on low-end hardware (prepared: startup profile; low-RAM head units drop looping effects automatically; measuring needs the head unit)
-- [ ] Accessibility review (started: automated 48dp touch-target and TalkBack-label checks pass, speed dial and heading read as one sentence; TalkBack pass on hardware still to do)
+- [ ] Accessibility review (started: automated 48dp touch-target and TalkBack-label checks pass, speed dial and heading read as one sentence; all 8 screens now pass these checks with their real view models; TalkBack pass on hardware still to do)
 - [x] Security review (docs/SECURITY.md; Android lint: 0 errors)
 - [ ] Release signing and release APK (minified release APK builds; signing verified end-to-end with a throwaway key (APK Signature Scheme v2); `scripts/make-keystore.sh` makes your real key)
 - [ ] Installation test on a real head unit (ready: `scripts/headunit-check.sh` installs, measures and collects a report)

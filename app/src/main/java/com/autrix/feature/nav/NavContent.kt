@@ -41,6 +41,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -188,28 +190,29 @@ private fun DestinationField(onSubmit: (String) -> Unit) {
     val c = AutrixTheme.colors
     var text by rememberSaveable { mutableStateOf("") }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(
-            Modifier
+        BasicTextField(
+            value = text,
+            onValueChange = { text = it.take(120) },
+            singleLine = true,
+            textStyle = AutrixType.Body.copy(color = c.ink),
+            cursorBrush = SolidColor(c.accent),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+            keyboardActions = KeyboardActions(onGo = { if (text.isNotBlank()) onSubmit(text) }),
+            // The whole 52dp box is the field, so it is easy to hit and TalkBack names it.
+            modifier = Modifier
                 .weight(1f)
                 .heightIn(min = 52.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(c.panelStrong)
                 .border(1.dp, c.line, RoundedCornerShape(16.dp))
-                .padding(horizontal = 16.dp),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            if (text.isEmpty()) Text("Where to?", style = AutrixType.Body, color = c.muted)
-            BasicTextField(
-                value = text,
-                onValueChange = { text = it.take(120) },
-                singleLine = true,
-                textStyle = AutrixType.Body.copy(color = c.ink),
-                cursorBrush = SolidColor(c.accent),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = { if (text.isNotBlank()) onSubmit(text) }),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+                .semantics { contentDescription = "Search destination" },
+            decorationBox = { inner ->
+                Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+                    if (text.isEmpty()) Text("Where to?", style = AutrixType.Body, color = c.muted)
+                    inner()
+                }
+            },
+        )
         AutrixButton("Go", onClick = { if (text.isNotBlank()) onSubmit(text) }, enabled = text.isNotBlank())
     }
 }
