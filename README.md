@@ -61,6 +61,11 @@ Release builds (`./gradlew assembleRelease`) are minified and include a startup 
 ### One-command head-unit check
 With the head unit connected over adb, run `scripts/headunit-check.sh` (or pass an APK path). It installs AUTRIX, opens it, records startup time, frame times and memory on the home screen for 20 seconds, takes a screenshot, saves the accessibility tree and counts unlabelled buttons. Everything goes to `headunit-report/` (not committed). It changes no car settings.
 
+### Measured startup profile and benchmarks
+The `baselineprofile` module runs on a connected head unit (Android 9 or newer), never during a normal build:
+- `./gradlew :app:generateReleaseBaselineProfile` records a measured startup profile for the release build.
+- `./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest` measures cold start with and without the profile, and frame timings while moving between screens.
+
 ### Release signing
 Run `scripts/make-keystore.sh` once. It creates your keystore in `~/.autrix/` (outside the repository) and prints the four variables to export before `./gradlew assembleRelease`. Keep the keystore and password safe: every future update must be signed with the same key.
 

@@ -15,4 +15,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Autrix"
-include(":app", ":core:model", ":core:design", ":core:data")
+include(":app", ":core:model", ":core:design", ":core:data", ":baselineprofile")
