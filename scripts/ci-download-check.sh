@@ -53,6 +53,9 @@ for i in 1 2 3 4 5; do
   note "- Link: $url"
   adb uninstall $PKG >/dev/null 2>&1 || true
   adb shell 'rm -f /sdcard/Download/autrix*' 2>/dev/null || true
+  adb shell pm clear com.android.chrome >/dev/null 2>&1 || true
+  adb shell appops set com.android.chrome REQUEST_INSTALL_PACKAGES allow 2>/dev/null || true
+  adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS 2>/dev/null || true
   adb shell input keyevent KEYCODE_HOME
   adb shell am start -a android.intent.action.VIEW -d "$url" com.android.chrome >/dev/null 2>&1
   # Download: get past Chrome's first-run screens and its "this type of file can harm" question.
@@ -74,7 +77,7 @@ for i in 1 2 3 4 5; do
   else note "- Download: **wrong file** (SHA-256 $sha)"; fail=1; note ""; continue; fi
 
   # Install the way a person does: Open from Chrome, then Android's installer.
-  how="Chrome's Open button"; said=""
+  how="Chrome's Open button"; said=""; taps=""
   dump_ui; tap_any "Open" >/dev/null || {
     how="Downloads folder"
     id=$(adb shell content query --uri content://media/external/downloads --projection _id:_display_name 2>/dev/null \
@@ -86,14 +89,17 @@ for i in 1 2 3 4 5; do
     sleep 3
     adb shell pm path $PKG >/dev/null 2>&1 && break
     dump_ui; s=$(texts)
-    case "$s" in *Protect*|*harmful*|*lock*|*nsafe*|*scan*|*Scan*) said="$said / $s";; esac
+    case "$s" in *Protect*|*harmful*|*lock*|*nsafe*|*scan*|*Scan*) case "$said" in *"$s"*) ;; *) said="$said / $s";; esac;; esac
     [ "$t" = 2 ] && shot "attempt$i-2-installer"
-    tap_any "Install" "Install anyway" "Update" "Scan app" "Install without scanning" "Settings" "OK" >/dev/null || true
+    # Play Protect's "App scan recommended" box is taller than a 720-pixel screen: its buttons are
+    # below the fold, so scroll it first, as a person would.
+    case "$s" in *"App scan recommended"*) adb shell input swipe 640 560 640 120 400; sleep 1; dump_ui; shot "attempt$i-2-play-protect";; esac
+    b=$(tap_any "Install without scanning" "Install anyway" "Install" "Update" "Scan app" "More details" "Settings" "OK") && taps="$taps, $b"
     # "Allow from this source" switch, if Android sent us to settings
     dump_ui; tap_any "Allow from this source" >/dev/null && adb shell input keyevent KEYCODE_BACK || true
   done
   if adb shell pm path $PKG >/dev/null 2>&1; then
-    note "- Install: yes, through Android's installer, opened from $how${said:+. Play Protect said: ${said# / }}"
+    note "- Install: yes, through Android's installer, opened from $how${taps:+ (tapped: ${taps#, })}${said:+. Play Protect said: ${said# / }}"
   else
     note "- Install: **failed** from $how (screen: $(texts | cut -c1-300))${said:+. Play Protect said: ${said# / }}"
     shot "attempt$i-2-install-failed"; fail=1; note ""; continue
