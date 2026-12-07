@@ -346,6 +346,22 @@ fun HomeMediaPanel(modifier: Modifier, onOpen: () -> Unit, onOpenApps: () -> Uni
                         AccessExplainer(compact = short, inRow = wide && short)
                         if (tiny) Spacer(Modifier.weight(1f))
                     }
+                    MediaState.NotInThisEdition -> if (wide && short) {
+                        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                if (panelHeight >= 120.dp) PanelHeader("AUTRIX MEDIA")
+                                Text(EDITION_TITLE, style = AutrixType.Title, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
+                            AutrixButton(appsLabel, onClick = onOpenApps, primary = false, icon = AutrixIcons.Apps)
+                        }
+                    } else Column(Modifier.fillMaxSize()) {
+                        if (!tiny) PanelHeader("AUTRIX MEDIA")
+                        Spacer(Modifier.weight(1f))
+                        Text(EDITION_TITLE, style = AutrixType.Title, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (!short) Text(EDITION_REASON, style = AutrixType.BodySmall, color = c.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Spacer(Modifier.height(12.dp))
+                        AutrixButton(appsLabel, onClick = onOpenApps, primary = false, icon = AutrixIcons.Apps)
+                    }
                     MediaState.Idle -> if (wide && short) {
                         // Short, wide panel (small portrait screens): text left, button right.
                         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -420,6 +436,17 @@ fun MediaContent() {
             MediaState.NoAccess -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Box(Modifier.widthIn(max = 520.dp)) { AccessExplainer(compact = boxHeight < 260.dp) }
             }
+            MediaState.NotInThisEdition -> Column(
+                Modifier.fillMaxSize().widthIn(max = 640.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(EDITION_TITLE, style = AutrixType.Headline, color = c.ink)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "$EDITION_REASON Your music keeps playing in its own app, and the full edition (installed with a computer, or from an app store later) shows it here.",
+                    style = AutrixType.Body, color = c.muted,
+                )
+            }
             MediaState.Idle -> if (boxHeight < 260.dp) {
                 // Short screens: artwork beside the text instead of above it.
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -438,3 +465,7 @@ fun MediaContent() {
         }
     }
 }
+
+private const val EDITION_TITLE = "Now playing isn't in this edition"
+private const val EDITION_REASON =
+    "Android blocks the notification access it needs for apps installed from the web, so this download leaves it out."

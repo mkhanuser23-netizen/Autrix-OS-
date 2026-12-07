@@ -54,6 +54,10 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 Release builds (`./gradlew assembleRelease`) are minified and include a startup profile. To sign them, set `AUTRIX_KEYSTORE`, `AUTRIX_KEYSTORE_PASSWORD`, `AUTRIX_KEY_ALIAS` and `AUTRIX_KEY_PASSWORD`; otherwise the APK is unsigned.
 
 ## Install on a head unit
+**Easiest (no computer):** open https://github.com/mkhanuser23-netizen/Autrix-OS-/releases/tag/latest-test-build in the head unit's browser, download `autrix-test.apk`, open it and allow installing from that source.
+That installable edition leaves out notification access: Google Play Protect blocks apps installed from the web that ask for it, so "now playing" is not shown (the media panel explains this). Everything else works. The full edition (`autrix-full-debug.apk`) has "now playing" and is installed with a computer:
+
+### With a computer
 1. Enable developer options and USB debugging on the head unit.
 2. `adb install -r app/build/outputs/apk/debug/app-debug.apk`
 3. Open AUTRIX, then **Systems → Choose default home app** and pick AUTRIX. Some head units lock their own launcher; AUTRIX still works as a normal app there.

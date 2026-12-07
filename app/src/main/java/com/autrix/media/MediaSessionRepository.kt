@@ -48,6 +48,10 @@ class MediaSessionRepository @Inject constructor(
     private fun hasAccess() = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
 
     override fun refresh() {
+        if (!com.autrix.BuildConfig.MEDIA_ACCESS) {
+            _state.value = MediaState.NotInThisEdition
+            return
+        }
         if (manager == null || !hasAccess()) {
             attach(emptyList())
             _state.value = MediaState.NoAccess

@@ -29,6 +29,8 @@ data class NowPlaying(
 sealed interface MediaState {
     /** The user has not allowed AUTRIX to see media sessions. */
     data object NoAccess : MediaState
+    /** This edition leaves out notification access (Android blocks it for apps installed from the web). */
+    data object NotInThisEdition : MediaState
     data object Idle : MediaState
     data class Active(val nowPlaying: NowPlaying) : MediaState
 }

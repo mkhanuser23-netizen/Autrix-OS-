@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Installable edition: no notification access, which Google Play Protect blocks for apps
+     installed from a browser, file manager or messaging app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <service android:name="com.autrix.media.AutrixNotificationListener" tools:node="remove" />
+    </application>
+</manifest>

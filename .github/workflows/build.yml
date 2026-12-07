@@ -25,8 +25,8 @@ jobs:
         run: ./gradlew testDebugUnitTest :core:model:test --stacktrace
       - name: Lint
         run: ./gradlew lintDebug --no-parallel
-      - name: Build test APK and release APK
-        run: ./gradlew assembleDebug assembleRelease
+      - name: Build test APK, installable edition and release APK
+        run: ./gradlew assembleDebug assembleSideload assembleRelease
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Backend tests
@@ -36,15 +36,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk autrix-test.apk
-          NOTES="AUTRIX test build from commit ${GITHUB_SHA::7}. Signed with the public test key, so each test build installs over the last one. Not a production release."
+          cp app/build/outputs/apk/sideload/app-sideload.apk autrix-test.apk
+          cp app/build/outputs/apk/debug/app-debug.apk autrix-full-debug.apk
+          cat > notes.md <<EOF
+          AUTRIX test build from commit ${GITHUB_SHA::7}.
+
+          **Install on a head unit or phone: download \`autrix-test.apk\`** in its browser, open it, and allow installing from this source if Android asks.
+
+          This installable edition leaves out notification access, because Google Play Protect blocks apps installed from the web that ask for it. Everything else works; the media panel explains that "now playing" is not in this edition.
+
+          \`autrix-full-debug.apk\` has "now playing", but Play Protect may block it when installed from a browser. Install it with a computer (\`adb install\`) instead.
+
+          Both are signed with the public test key, so each test build installs over the last one. Not a production release.
+          EOF
+          sed -i 's/^          //' notes.md
           gh release delete latest-test-build --yes --cleanup-tag || true
-          gh release create latest-test-build autrix-test.apk --prerelease --title "AUTRIX test build" --notes "$NOTES" --target "$GITHUB_SHA"
+          gh release create latest-test-build autrix-test.apk autrix-full-debug.apk --prerelease --title "AUTRIX test build" --notes-file notes.md --target "$GITHUB_SHA"
       - uses: actions/upload-artifact@v4
         with:
           name: apks
           path: |
             app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/sideload/*.apk
             app/build/outputs/apk/release/*.apk
 
   head-unit-emulator:

@@ -25,6 +25,8 @@ android {
         // No AI API key is ever built into the app.
         buildConfigField("String", "AUTRIX_BACKEND_URL", "\"${(project.findProperty("autrix.backendUrl") ?: "").toString()}\"")
         buildConfigField("String", "AUTRIX_DEVICE_TOKEN", "\"${(project.findProperty("autrix.deviceToken") ?: "").toString()}\"")
+        // Whether this build declares notification access (needed to show what is playing).
+        buildConfigField("boolean", "MEDIA_ACCESS", "true")
     }
 
     // Release signing comes from the environment (never from the repo):
@@ -56,7 +58,18 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        // Installable edition for downloads from the web. Google Play Protect blocks web-installed
+        // apps that declare notification access, so this build leaves it out (src/sideload removes
+        // the listener) and says so in the media panel. Release-optimised, signed with the public
+        // test key so it installs over earlier test builds.
+        create("sideload") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "MEDIA_ACCESS", "false")
+        }
     }
+    sourceSets.getByName("sideload").baselineProfiles.srcDir("src/release/generated/baselineProfiles")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
