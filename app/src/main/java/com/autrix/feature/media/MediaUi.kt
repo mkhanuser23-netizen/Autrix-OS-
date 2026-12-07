@@ -1,5 +1,6 @@
 package com.autrix.feature.media
 
+import androidx.compose.ui.graphics.drawscope.scale
 import android.content.Intent
 import android.os.SystemClock
 import android.provider.Settings
@@ -205,12 +206,17 @@ private fun AmbientHalo(modifier: Modifier) {
         label = "breath",
     ).value
     Canvas(modifier) {
+        // An ellipse that fades out exactly at the panel's inner edges, so no hard rectangle shows.
         val center = Offset(size.width / 2, size.height * 0.45f)
-        val r = size.maxDimension * 0.55f
-        drawCircle(
-            Brush.radialGradient(listOf(c.accent.copy(alpha = 0.55f * breath), com.autrix.core.design.AutrixPalette.AviationBlue.copy(alpha = 0.3f * breath), Color.Transparent), center, r),
-            r, center,
-        )
+        val ry = size.height * 0.45f
+        val rx = size.width / 2
+        if (ry <= 0f || rx <= 0f) return@Canvas
+        scale(scaleX = rx / ry, scaleY = 1f, pivot = center) {
+            drawCircle(
+                Brush.radialGradient(listOf(c.accent.copy(alpha = 0.55f * breath), com.autrix.core.design.AutrixPalette.AviationBlue.copy(alpha = 0.3f * breath), Color.Transparent), center, ry),
+                ry, center,
+            )
+        }
     }
 }
 
