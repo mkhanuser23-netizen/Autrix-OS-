@@ -1,61 +1,62 @@
 Applications Memory Usage (in Kilobytes):
-Uptime: 165798 Realtime: 165798
+Uptime: 167638 Realtime: 167638
 
-** MEMINFO in pid 3575 [com.autrix.launcher] **
+** MEMINFO in pid 3427 [com.autrix.launcher] **
                    Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
                  Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
                 ------   ------   ------   ------   ------   ------   ------   ------
-  Native Heap    22288    22256        0        0    25472    33408    22486     7370
-  Dalvik Heap     5635     5536        0        0    13416    13107     6570     6537
- Dalvik Other     6504     4868        0        0     8672                           
-        Stack     2352     2352        0        0     2356                           
+  Native Heap    25036    25004        0        0    28236    36564    27898     5321
+  Dalvik Heap    10691    10592        0        0    18468    13835     6918     6917
+ Dalvik Other     7132     5076        0        0     9708                           
+        Stack     2488     2488        0        0     2496                           
        Ashmem        9        0        0        0      564                           
-    Other dev      298        0      296        0      620                           
-     .so mmap     2349      412      128        0    42080                           
-    .jar mmap     2324        0       80        0    40460                           
-    .apk mmap      207        0       48        0     2004                           
-    .ttf mmap     1740        0      220        0     3868                           
-    .dex mmap        7        0        0        0      812                           
-    .oat mmap       20        0        0        0     1732                           
-    .art mmap     6220     5928        0        0    27080                           
-   Other mmap      153        8       76        0     1996                           
-      Unknown    34455    34452        0        0    35048                           
-        TOTAL    84561    75812      848        0   206180    46515    29056    13907
+    Other dev      302        0      300        0      608                           
+     .so mmap     2419      464       64        0    42776                           
+    .jar mmap     2313        0       80        0    40488                           
+    .apk mmap      389        0      312        0     1908                           
+    .ttf mmap     1779        0      368        0     3800                           
+    .dex mmap        6        0        0        0      772                           
+    .oat mmap       22        0        0        0     1796                           
+    .art mmap     6222     5928        0        0    27108                           
+   Other mmap      151        8       76        0     1884                           
+      Unknown    34407    34404        0        0    34992                           
+        TOTAL    93366    83964     1200        0   215604    50399    34816    12238
  
  App Summary
                        Pss(KB)                        Rss(KB)
                         ------                         ------
-           Java Heap:    11464                          40496
-         Native Heap:    22256                          25472
-                Code:      888                          94236
-               Stack:     2352                           2356
+           Java Heap:    16520                          45576
+         Native Heap:    25004                          28236
+                Code:     1312                          95684
+               Stack:     2488                           2496
             Graphics:        0                              0
-       Private Other:    39700
-              System:     7901
-             Unknown:                                   43620
+       Private Other:    39840
+              System:     8202
+             Unknown:                                   43612
  
-           TOTAL PSS:    84561            TOTAL RSS:   206180      TOTAL SWAP (KB):        0
+           TOTAL PSS:    93366            TOTAL RSS:   215604      TOTAL SWAP (KB):        0
  
  Objects
-               Views:       17         ViewRootImpl:        1
+               Views:       19         ViewRootImpl:        1
          AppContexts:        5           Activities:        1
               Assets:       19        AssetManagers:        0
-       Local Binders:       24        Proxy Binders:       42
-       Parcel memory:        7         Parcel count:       28
+       Local Binders:       29        Proxy Binders:       42
+       Parcel memory:        7         Parcel count:       30
     Death Recipients:        0             WebViews:        0
  
  SQL
-         MEMORY_USED:      310
-  PAGECACHE_OVERFLOW:      130          MALLOC_SIZE:       46
+         MEMORY_USED:      410
+  PAGECACHE_OVERFLOW:      172          MALLOC_SIZE:       46
  
  DATABASES
       pgsz     dbsz   Lookaside(b) cache hits cache misses cache size  Dbname
 PER CONNECTION STATS
          4       28             12     5    51     1  /data/user/0/com.autrix.launcher/databases/autrix.db
          4        8                    0     0     0    (attached) temp
-         4       28             30     7    23     1  /data/user/0/com.autrix.launcher/databases/autrix.db (1)
-         4       48             41    54    28     5  /data/user/0/com.autrix.launcher/cache/osmdroid/tiles/cache.db
+         4       28             28     9    16     1  /data/user/0/com.autrix.launcher/databases/autrix.db (2)
+         4       28             30    11    24     1  /data/user/0/com.autrix.launcher/databases/autrix.db (1)
+         4       72             41   122    30     5  /data/user/0/com.autrix.launcher/cache/osmdroid/tiles/cache.db
 POOL STATS
      cache hits  cache misses    cache size  Dbname
-             12            78            90  /data/user/0/com.autrix.launcher/databases/autrix.db
-             54            29            83  /data/user/0/com.autrix.launcher/cache/osmdroid/tiles/cache.db
+             17            91           108  /data/user/0/com.autrix.launcher/databases/autrix.db
+            122            31           153  /data/user/0/com.autrix.launcher/cache/osmdroid/tiles/cache.db

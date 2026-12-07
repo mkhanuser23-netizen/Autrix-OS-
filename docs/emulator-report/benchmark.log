@@ -2,26 +2,26 @@
 > Configure project :app
 Passing custom test runner argument android.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors from gradle.properties or command line is not compatible with configuration caching. Please specify this argument using android gradle dsl.
 
-> Task :app:preBuild UP-TO-DATE
 > Task :core:data:preBuild UP-TO-DATE
-> Task :core:design:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :core:data:preReleaseBuild UP-TO-DATE
-> Task :core:design:preBuild UP-TO-DATE
-> Task :core:data:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :core:design:preReleaseBuild UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :core:design:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:design:preBuild UP-TO-DATE
 > Task :app:preBenchmarkReleaseBuild UP-TO-DATE
-> Task :core:data:generateReleaseResValues UP-TO-DATE
+> Task :core:design:preReleaseBuild UP-TO-DATE
+> Task :core:data:preReleaseBuild UP-TO-DATE
+> Task :core:data:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :core:design:generateReleaseResValues UP-TO-DATE
-> Task :core:data:generateReleaseResources UP-TO-DATE
 > Task :core:design:generateReleaseResources UP-TO-DATE
-> Task :core:data:packageReleaseResources UP-TO-DATE
-> Task :core:data:processReleaseNavigationResources UP-TO-DATE
+> Task :core:data:generateReleaseResValues UP-TO-DATE
+> Task :core:data:generateReleaseResources UP-TO-DATE
 > Task :core:design:packageReleaseResources UP-TO-DATE
 > Task :core:design:processReleaseNavigationResources UP-TO-DATE
+> Task :core:data:packageReleaseResources UP-TO-DATE
+> Task :core:data:processReleaseNavigationResources UP-TO-DATE
 > Task :core:data:parseReleaseLocalResources UP-TO-DATE
-> Task :core:data:generateReleaseRFile UP-TO-DATE
 > Task :core:design:parseReleaseLocalResources UP-TO-DATE
+> Task :core:data:generateReleaseRFile UP-TO-DATE
 > Task :core:design:generateReleaseRFile UP-TO-DATE
 > Task :core:design:javaPreCompileRelease UP-TO-DATE
 > Task :core:design:prepareReleaseArtProfile UP-TO-DATE
@@ -54,81 +54,81 @@ Passing custom test runner argument android.testInstrumentationRunnerArguments.a
 > Task :baselineprofile:mergeBenchmarkReleaseResources UP-TO-DATE
 > Task :baselineprofile:processBenchmarkReleaseManifest UP-TO-DATE
 > Task :baselineprofile:processBenchmarkReleaseResources UP-TO-DATE
-> Task :app:checkBenchmarkReleaseDuplicateClasses UP-TO-DATE
 > Task :core:data:kspReleaseKotlin UP-TO-DATE
+> Task :app:checkBenchmarkReleaseDuplicateClasses UP-TO-DATE
 > Task :app:buildKotlinToolingMetadata UP-TO-DATE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:generateBenchmarkReleaseBuildConfig UP-TO-DATE
 > Task :baselineprofile:compileBenchmarkReleaseKotlin UP-TO-DATE
 > Task :baselineprofile:javaPreCompileBenchmarkRelease UP-TO-DATE
-> Task :app:processBenchmarkReleaseNavigationResources UP-TO-DATE
 > Task :baselineprofile:compileBenchmarkReleaseJavaWithJavac NO-SOURCE
-> Task :app:compileBenchmarkReleaseNavigationResources UP-TO-DATE
-> Task :app:generateBenchmarkReleaseResValues UP-TO-DATE
 > Task :baselineprofile:mergeBenchmarkReleaseShaders UP-TO-DATE
 > Task :baselineprofile:compileBenchmarkReleaseShaders NO-SOURCE
 > Task :baselineprofile:generateBenchmarkReleaseAssets UP-TO-DATE
-> Task :core:design:compileReleaseKotlin UP-TO-DATE
-> Task :core:design:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:processBenchmarkReleaseNavigationResources UP-TO-DATE
+> Task :app:compileBenchmarkReleaseNavigationResources UP-TO-DATE
 > Task :baselineprofile:mergeBenchmarkReleaseAssets UP-TO-DATE
-> Task :core:design:mergeReleaseGeneratedProguardFiles UP-TO-DATE
-> Task :app:mapBenchmarkReleaseSourceSetPaths UP-TO-DATE
-> Task :core:design:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :app:generateBenchmarkReleaseResValues UP-TO-DATE
 > Task :baselineprofile:compressBenchmarkReleaseAssets UP-TO-DATE
-> Task :app:generateBenchmarkReleaseResources UP-TO-DATE
-> Task :core:design:bundleLibCompileToJarRelease UP-TO-DATE
 > Task :baselineprofile:desugarBenchmarkReleaseFileDependencies UP-TO-DATE
 > Task :baselineprofile:dexBuilderBenchmarkRelease UP-TO-DATE
-> Task :core:design:bundleLibRuntimeToJarRelease UP-TO-DATE
-> Task :core:data:compileReleaseKotlin UP-TO-DATE
-> Task :app:mergeBenchmarkReleaseResources UP-TO-DATE
-> Task :app:packageBenchmarkReleaseResources UP-TO-DATE
-> Task :core:design:processReleaseJavaRes UP-TO-DATE
+> Task :app:mapBenchmarkReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateBenchmarkReleaseResources UP-TO-DATE
 > Task :baselineprofile:mergeBenchmarkReleaseGlobalSynthetics UP-TO-DATE
-> Task :core:design:createFullJarRelease UP-TO-DATE
 > Task :baselineprofile:processBenchmarkReleaseJavaRes UP-TO-DATE
+> Task :app:mergeBenchmarkReleaseResources UP-TO-DATE
+> Task :core:data:compileReleaseKotlin UP-TO-DATE
+> Task :app:packageBenchmarkReleaseResources UP-TO-DATE
+> Task :baselineprofile:mergeBenchmarkReleaseJavaResource UP-TO-DATE
+> Task :baselineprofile:checkBenchmarkReleaseDuplicateClasses UP-TO-DATE
+> Task :core:design:compileReleaseKotlin UP-TO-DATE
 > Task :app:parseBenchmarkReleaseLocalResources UP-TO-DATE
 > Task :app:createBenchmarkReleaseCompatibleScreenManifests UP-TO-DATE
-> Task :baselineprofile:mergeBenchmarkReleaseJavaResource UP-TO-DATE
+> Task :core:design:compileReleaseJavaWithJavac NO-SOURCE
 > Task :app:extractDeepLinksBenchmarkRelease UP-TO-DATE
+> Task :baselineprofile:mergeExtDexBenchmarkRelease UP-TO-DATE
+> Task :core:design:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :baselineprofile:mergeLibDexBenchmarkRelease UP-TO-DATE
+> Task :core:design:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :baselineprofile:mergeProjectDexBenchmarkRelease UP-TO-DATE
+> Task :core:design:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :core:design:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :baselineprofile:mergeBenchmarkReleaseJniLibFolders UP-TO-DATE
+> Task :core:design:processReleaseJavaRes UP-TO-DATE
 > Task :core:data:compileReleaseJavaWithJavac UP-TO-DATE
-> Task :baselineprofile:checkBenchmarkReleaseDuplicateClasses UP-TO-DATE
+> Task :core:design:createFullJarRelease UP-TO-DATE
+> Task :baselineprofile:mergeBenchmarkReleaseNativeLibs UP-TO-DATE
+> Task :baselineprofile:stripBenchmarkReleaseDebugSymbols UP-TO-DATE
+> Task :baselineprofile:validateSigningBenchmarkRelease UP-TO-DATE
+> Task :baselineprofile:writeBenchmarkReleaseSigningConfigVersions UP-TO-DATE
 > Task :app:javaPreCompileBenchmarkRelease UP-TO-DATE
-> Task :app:extractProguardFiles UP-TO-DATE
 > Task :core:data:transformReleaseClassesWithAsm UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
 > Task :core:data:mergeReleaseGeneratedProguardFiles UP-TO-DATE
 > Task :core:data:exportReleaseConsumerProguardFiles UP-TO-DATE
-> Task :baselineprofile:mergeExtDexBenchmarkRelease UP-TO-DATE
+> Task :baselineprofile:packageBenchmarkRelease UP-TO-DATE
+> Task :baselineprofile:createBenchmarkReleaseApkListingFileRedirect UP-TO-DATE
 > Task :core:data:prepareReleaseArtProfile UP-TO-DATE
-> Task :baselineprofile:mergeLibDexBenchmarkRelease UP-TO-DATE
 > Task :core:data:writeReleaseAarMetadata UP-TO-DATE
 > Task :core:data:extractDeepLinksRelease UP-TO-DATE
-> Task :baselineprofile:mergeProjectDexBenchmarkRelease UP-TO-DATE
-> Task :baselineprofile:mergeBenchmarkReleaseJniLibFolders UP-TO-DATE
 > Task :core:data:processReleaseManifest UP-TO-DATE
 > Task :core:data:bundleLibCompileToJarRelease UP-TO-DATE
 > Task :core:data:bundleLibRuntimeToJarRelease UP-TO-DATE
-> Task :app:mergeBenchmarkReleaseStartupProfile
 > Task :core:data:processReleaseJavaRes UP-TO-DATE
-> Task :baselineprofile:mergeBenchmarkReleaseNativeLibs UP-TO-DATE
-> Task :baselineprofile:stripBenchmarkReleaseDebugSymbols UP-TO-DATE
+> Task :app:mergeBenchmarkReleaseStartupProfile
 > Task :core:data:createFullJarRelease UP-TO-DATE
-> Task :baselineprofile:validateSigningBenchmarkRelease UP-TO-DATE
 > Task :core:data:mergeReleaseShaders UP-TO-DATE
 > Task :core:data:compileReleaseShaders NO-SOURCE
 > Task :core:data:generateReleaseAssets UP-TO-DATE
-> Task :baselineprofile:writeBenchmarkReleaseSigningConfigVersions UP-TO-DATE
 > Task :core:data:mergeReleaseAssets UP-TO-DATE
 > Task :core:data:mergeReleaseJniLibFolders UP-TO-DATE
 > Task :core:data:mergeReleaseNativeLibs NO-SOURCE
 > Task :core:data:copyReleaseJniLibsProjectOnly UP-TO-DATE
-> Task :baselineprofile:packageBenchmarkRelease UP-TO-DATE
-> Task :baselineprofile:createBenchmarkReleaseApkListingFileRedirect UP-TO-DATE
-> Task :app:mergeBenchmarkReleaseArtProfile
 > Task :app:checkBenchmarkReleaseAarMetadata UP-TO-DATE
 > Task :app:processBenchmarkReleaseMainManifest UP-TO-DATE
 > Task :app:processBenchmarkReleaseManifest UP-TO-DATE
 > Task :app:processBenchmarkReleaseManifestForPackage UP-TO-DATE
+> Task :app:mergeBenchmarkReleaseArtProfile
 > Task :app:processBenchmarkReleaseResources UP-TO-DATE
 > Task :app:kspBenchmarkReleaseKotlin UP-TO-DATE
 > Task :app:compileBenchmarkReleaseKotlin UP-TO-DATE
@@ -171,7 +171,7 @@ emulator-5554 - 14 Tests 2/4 completed. (1 skipped) (0 failed)
 emulator-5554 - 14 Tests 3/4 completed. (1 skipped) (0 failed)
 emulator-5554 - 14 Tests 4/4 completed. (1 skipped) (0 failed)
 Finished 5 tests on emulator-5554 - 14
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796648388930.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796650073338.json
 
-BUILD SUCCESSFUL in 4m 10s
+BUILD SUCCESSFUL in 3m 22s
 131 actionable tasks: 7 executed, 124 up-to-date
