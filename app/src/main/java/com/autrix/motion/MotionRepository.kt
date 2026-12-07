@@ -87,9 +87,10 @@ class MotionRepository @Inject constructor(@ApplicationContext private val conte
         }
     }
 
+    @SuppressLint("MissingPermission") // removing updates is safe even if access was revoked
     fun stop() {
         if (!listening) return
-        lm?.let { LocationManagerCompat.removeUpdates(it, listener) }
+        try { lm?.let { LocationManagerCompat.removeUpdates(it, listener) } } catch (_: SecurityException) {}
         listening = false
         _state.value = MotionState(locationAllowed = allowed())
     }
