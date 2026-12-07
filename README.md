@@ -54,7 +54,13 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 Release builds (`./gradlew assembleRelease`) are minified and include a startup profile. To sign them, set `AUTRIX_KEYSTORE`, `AUTRIX_KEYSTORE_PASSWORD`, `AUTRIX_KEY_ALIAS` and `AUTRIX_KEY_PASSWORD`; otherwise the APK is unsigned.
 
 ## Install on a head unit
-**Easiest (no computer):** open https://github.com/mkhanuser23-netizen/Autrix-OS-/releases/tag/latest-test-build in the head unit's browser, download `autrix-test.apk`, open it and allow installing from that source.
+**Easiest (no computer):** in the head unit's browser open
+https://github.com/mkhanuser23-netizen/Autrix-OS-/releases/latest/download/autrix.apk
+1. Chrome asks "File might be harmful. Download anyway?" (it asks this for every APK): tap **Download anyway**.
+2. Tap **Open**. If Android asks, allow installing from this source (**Settings → Allow from this source**, then back).
+3. Play Protect may show **"App scan recommended"**. On a short screen its buttons are below the edge: **scroll inside the box**, tap **Scan app** (it reports "This app looks safe") or **Install without scanning**, then **Install**.
+
+CI checks this exactly, five times per build: `docs/download-report/REPORT.md` (Chrome on Android 14 with Play Protect, 1280x720).
 That installable edition leaves out notification access: Google Play Protect blocks apps installed from the web that ask for it, so "now playing" is not shown (the media panel explains this). Everything else works. The full edition (`autrix-full-debug.apk`) has "now playing" and is installed with a computer:
 
 ### With a computer

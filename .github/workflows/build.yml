@@ -41,7 +41,10 @@ jobs:
           cat > notes.md <<EOF
           AUTRIX test build from commit ${GITHUB_SHA::7}.
 
-          **Install on a head unit or phone: download \`autrix-test.apk\`** in its browser, open it, and allow installing from this source if Android asks.
+          **Install on a head unit or phone: download \`autrix-test.apk\`** (or \`autrix.apk\`) in its browser.
+          1. Chrome asks "File might be harmful": tap **Download anyway** (it asks this for every APK).
+          2. Tap **Open**, and allow installing from this source if Android asks.
+          3. If Play Protect shows "App scan recommended", scroll inside the box (its buttons can be below the screen edge), tap **Scan app** or **Install without scanning**, then **Install**.
 
           This installable edition leaves out notification access, because Google Play Protect blocks apps installed from the web that ask for it. Everything else works; the media panel explains that "now playing" is not in this edition.
 
