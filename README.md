@@ -58,6 +58,12 @@ Release builds (`./gradlew assembleRelease`) are minified and include a startup 
 2. `adb install -r app/build/outputs/apk/debug/app-debug.apk`
 3. Open AUTRIX, then **Systems → Choose default home app** and pick AUTRIX. Some head units lock their own launcher; AUTRIX still works as a normal app there.
 
+### One-command head-unit check
+With the head unit connected over adb, run `scripts/headunit-check.sh` (or pass an APK path). It installs AUTRIX, opens it, records startup time, frame times and memory on the home screen for 20 seconds, takes a screenshot, saves the accessibility tree and counts unlabelled buttons. Everything goes to `headunit-report/` (not committed). It changes no car settings.
+
+### Release signing
+Run `scripts/make-keystore.sh` once. It creates your keystore in `~/.autrix/` (outside the repository) and prints the four variables to export before `./gradlew assembleRelease`. Keep the keystore and password safe: every future update must be signed with the same key.
+
 ## Safety rules built in
 - Driving mode is chosen by the driver and is the default. It keeps controls simple and locks layout changes and resets.
 - Motion is brief and calm; "Reduce motion" and Android's "Remove animations" switch it off.
