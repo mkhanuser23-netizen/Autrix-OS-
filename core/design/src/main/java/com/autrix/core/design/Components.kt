@@ -35,6 +35,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -241,42 +243,52 @@ fun AutrixDock(items: List<DockItem>, selectedIndex: Int, onSelect: (DockItem) -
             .border(1.dp, c.line, shape)
             .padding(6.dp),
     ) {
-        val itemW = maxWidth / items.size
+        // Tabs never shrink below 52dp (48dp touch target + margin): in a very narrow window,
+        // such as split screen, the dock scrolls sideways instead.
+        val fits = maxWidth / items.size >= 52.dp
+        val itemW = if (fits) maxWidth / items.size else 52.dp
         val showLabels = !compact || itemW > 72.dp
-        val x by animateDpAsState(itemW * selectedIndex.coerceAtLeast(0), motion(AutrixMotion.EMPHASIS), label = "dock")
-        val alpha by animateFloatAsState(if (selectedIndex >= 0) 1f else 0f, motion(AutrixMotion.QUICK), label = "dockAlpha")
-        val hl = RoundedCornerShape(22.dp)
         Box(
             Modifier
-                .offset(x = x)
-                .width(itemW)
-                .fillMaxHeight()
-                .alpha(alpha)
-                .clip(hl)
-                .background(c.accentSoft)
-                .border(1.dp, c.accent.copy(alpha = 0.55f), hl),
-        )
-        Row(Modifier.fillMaxSize()) {
-            items.forEachIndexed { i, item ->
-                val selected = i == selectedIndex
-                val tint by animateColorAsState(if (selected) c.accent else c.muted, motion(AutrixMotion.STANDARD), label = "dockTint")
-                val interaction = remember { MutableInteractionSource() }
-                val scale = rememberPressScale(interaction, 0.94f)
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .graphicsLayer { scaleX = scale; scaleY = scale }
-                        // Icon-only dock (narrow screens) still tells TalkBack which tab this is.
-                        .semantics { this.selected = selected; if (!showLabels) contentDescription = item.label }
-                        .clickable(interactionSource = interaction, indication = null, role = Role.Tab, onClickLabel = item.label) { onSelect(item) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    AutrixIcon(item.icon, null, tint, size = if (compact) 20.dp else 24.dp)
-                    if (showLabels) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(item.label, style = AutrixType.Caption.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1)
+                .then(if (fits) Modifier else Modifier.horizontalScroll(rememberScrollState()))
+                .width(itemW * items.size)
+                .fillMaxHeight(),
+        ) {
+            val x by animateDpAsState(itemW * selectedIndex.coerceAtLeast(0), motion(AutrixMotion.EMPHASIS), label = "dock")
+            val alpha by animateFloatAsState(if (selectedIndex >= 0) 1f else 0f, motion(AutrixMotion.QUICK), label = "dockAlpha")
+            val hl = RoundedCornerShape(22.dp)
+            Box(
+                Modifier
+                    .offset(x = x)
+                    .width(itemW)
+                    .fillMaxHeight()
+                    .alpha(alpha)
+                    .clip(hl)
+                    .background(c.accentSoft)
+                    .border(1.dp, c.accent.copy(alpha = 0.55f), hl),
+            )
+            Row(Modifier.fillMaxSize()) {
+                items.forEachIndexed { i, item ->
+                    val selected = i == selectedIndex
+                    val tint by animateColorAsState(if (selected) c.accent else c.muted, motion(AutrixMotion.STANDARD), label = "dockTint")
+                    val interaction = remember { MutableInteractionSource() }
+                    val scale = rememberPressScale(interaction, 0.94f)
+                    Column(
+                        Modifier
+                            .width(itemW)
+                            .fillMaxHeight()
+                            .graphicsLayer { scaleX = scale; scaleY = scale }
+                            // Icon-only dock (narrow screens) still tells TalkBack which tab this is.
+                            .semantics { this.selected = selected; if (!showLabels) contentDescription = item.label }
+                            .clickable(interactionSource = interaction, indication = null, role = Role.Tab, onClickLabel = item.label) { onSelect(item) },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        AutrixIcon(item.icon, null, tint, size = if (compact) 20.dp else 24.dp)
+                        if (showLabels) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(item.label, style = AutrixType.Caption.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1)
+                        }
                     }
                 }
             }

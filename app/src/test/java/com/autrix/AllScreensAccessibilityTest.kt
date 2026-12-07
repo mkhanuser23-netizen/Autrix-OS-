@@ -58,7 +58,8 @@ class AllScreensAccessibilityTest {
         val small = nodes.filter { it.size.width / density < 47.5f || it.size.height / density < 47.5f }
             .map { "$screen: small target '${name(it)}' ${it.size.width / density}x${it.size.height / density}dp" }
         val unlabeled = nodes.filter { n ->
-            !hasWords(n) && n.config.getOrNull(SemanticsActions.OnClick)?.label.isNullOrEmpty() && n.children.none(::hasWords)
+            // Like Google's SpeakableTextPresentCheck: a tap action's label is not a name.
+            !hasWords(n) && n.children.none(::hasWords)
         }.map { "$screen: no label at ${it.boundsInRoot}" }
         return small + unlabeled
     }

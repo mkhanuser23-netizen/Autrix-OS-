@@ -103,6 +103,17 @@ class CockpitInteractionTest {
         compose.onAllNodes(hasText("Weather") and isToggleable() and isEnabled()).assertCountEquals(0)
     }
 
+    // Split screen / letterboxed window, as the emulator produced: tabs must stay at least 48dp.
+    @Test @Config(qualifiers = "w200dp-h360dp-port-xhdpi")
+    fun narrowWindowKeepsDockTabsAtLeast48dp() {
+        start(UserPreferences())
+        val density = compose.activity.resources.displayMetrics.density
+        val tabs = compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab)).fetchSemanticsNodes()
+        assertTrue("expected dock tabs", tabs.size >= 5)
+        val small = tabs.filter { it.size.width / density < 47.5f }.map { "${it.size.width / density}dp" }
+        assertTrue("Dock tabs under 48dp: $small", small.isEmpty())
+    }
+
     @Test fun everyTappableElementIsAtLeast48dp() {
         start(UserPreferences(drivingMode = DrivingMode.PARKED, dashboardWidgets = DashboardWidget.entries))
         val clickable = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes()
@@ -125,7 +136,6 @@ class CockpitInteractionTest {
             val c = n.config
             c.getOrNull(SemanticsProperties.Text).isNullOrEmpty() &&
                 c.getOrNull(SemanticsProperties.ContentDescription).isNullOrEmpty() &&
-                c.getOrNull(SemanticsActions.OnClick)?.label.isNullOrEmpty() &&
                 n.children.none { ch -> !ch.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty() || !ch.config.getOrNull(SemanticsProperties.ContentDescription).isNullOrEmpty() }
         }.map { "${it.boundsInRoot}" }
         assertTrue("Tappable elements without a label: $unlabeled", unlabeled.isEmpty())

@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -234,7 +235,7 @@ private fun NavPanel(modifier: Modifier, onOpen: () -> Unit) {
         MapGrid(Modifier.fillMaxSize())
         OsmMapIfLive(showMyLocation = context.locationAllowed(), night = c.isNight, modifier = Modifier.fillMaxSize())
         // The preview is not interactive: a tap anywhere opens AUTRIX NAV.
-        Box(Modifier.fillMaxSize().clickable(role = Role.Button, onClickLabel = "Open AUTRIX Nav", onClick = onOpen))
+        Box(Modifier.fillMaxSize().clickable(role = Role.Button, onClickLabel = "Open AUTRIX Nav", onClick = onOpen).semantics { contentDescription = "Map preview" })
         // Small panels: smaller compass (none when very narrow), title-only card, shorter button.
         val small = maxWidth < 340.dp || maxHeight < 260.dp
         val compass = when { maxWidth < 240.dp -> 0.dp; small -> 56.dp; else -> 84.dp }
