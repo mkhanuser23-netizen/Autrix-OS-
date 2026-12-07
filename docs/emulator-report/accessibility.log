@@ -1,69 +1,72 @@
-> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :core:data:preBuild UP-TO-DATE
-> Task :core:data:preDebugBuild UP-TO-DATE
-> Task :core:design:preBuild UP-TO-DATE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:data:preDebugBuild UP-TO-DATE
 > Task :app:preBuild UP-TO-DATE
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preDebugBuild UP-TO-DATE
+> Task :core:design:preBuild UP-TO-DATE
 > Task :core:design:preDebugBuild UP-TO-DATE
-> Task :core:design:writeDebugAarMetadata UP-TO-DATE
 > Task :app:generateDebugBuildConfig UP-TO-DATE
-> Task :core:data:writeDebugAarMetadata UP-TO-DATE
 > Task :app:generateDebugResValues UP-TO-DATE
-> Task :core:data:processDebugNavigationResources UP-TO-DATE
-> Task :core:data:generateDebugResValues UP-TO-DATE
+> Task :core:design:writeDebugAarMetadata UP-TO-DATE
+> Task :core:data:writeDebugAarMetadata UP-TO-DATE
 > Task :core:design:processDebugNavigationResources UP-TO-DATE
+> Task :core:data:processDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :core:data:generateDebugResValues UP-TO-DATE
 > Task :core:design:generateDebugResValues UP-TO-DATE
-> Task :core:design:generateDebugResources UP-TO-DATE
 > Task :core:data:generateDebugResources UP-TO-DATE
-> Task :core:data:packageDebugResources UP-TO-DATE
+> Task :core:design:generateDebugResources UP-TO-DATE
 > Task :core:design:packageDebugResources UP-TO-DATE
-> Task :core:data:extractDeepLinksDebug UP-TO-DATE
+> Task :core:data:packageDebugResources UP-TO-DATE
 > Task :core:design:extractDeepLinksDebug UP-TO-DATE
+> Task :core:data:extractDeepLinksDebug UP-TO-DATE
 > Task :core:data:processDebugManifest UP-TO-DATE
-> Task :core:data:compileDebugLibraryResources UP-TO-DATE
 > Task :core:design:processDebugManifest UP-TO-DATE
+> Task :core:data:compileDebugLibraryResources UP-TO-DATE
 > Task :core:design:compileDebugLibraryResources UP-TO-DATE
 > Task :core:data:parseDebugLocalResources UP-TO-DATE
+> Task :core:design:parseDebugLocalResources UP-TO-DATE
 > Task :core:data:generateDebugRFile UP-TO-DATE
 > Task :core:data:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :core:design:parseDebugLocalResources UP-TO-DATE
 > Task :core:design:generateDebugRFile UP-TO-DATE
 > Task :core:design:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :core:design:javaPreCompileDebug UP-TO-DATE
-> Task :core:design:mergeDebugShaders UP-TO-DATE
-> Task :core:design:compileDebugShaders NO-SOURCE
-> Task :core:design:generateDebugAssets UP-TO-DATE
-> Task :core:design:mergeDebugAssets UP-TO-DATE
-> Task :core:design:mergeDebugJniLibFolders UP-TO-DATE
 > Task :core:model:compileKotlin UP-TO-DATE
+> Task :core:design:javaPreCompileDebug UP-TO-DATE
 > Task :core:model:compileJava NO-SOURCE
 > Task :core:model:processResources NO-SOURCE
 > Task :core:model:classes UP-TO-DATE
+> Task :core:design:mergeDebugShaders UP-TO-DATE
+> Task :core:design:compileDebugShaders NO-SOURCE
+> Task :core:design:generateDebugAssets UP-TO-DATE
 > Task :core:model:jar UP-TO-DATE
-> Task :core:design:mergeDebugNativeLibs NO-SOURCE
+> Task :core:design:mergeDebugAssets UP-TO-DATE
 > Task :core:data:javaPreCompileDebug UP-TO-DATE
-> Task :core:data:kspDebugKotlin UP-TO-DATE
 > Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :core:data:kspDebugKotlin UP-TO-DATE
 > Task :app:processDebugNavigationResources UP-TO-DATE
 > Task :app:compileDebugNavigationResources UP-TO-DATE
-> Task :core:data:compileDebugKotlin UP-TO-DATE
-> Task :core:design:compileDebugKotlin UP-TO-DATE
-> Task :core:design:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:mapDebugSourceSetPaths UP-TO-DATE
-> Task :app:generateDebugResources UP-TO-DATE
-> Task :core:design:bundleLibCompileToJarDebug UP-TO-DATE
-> Task :core:design:bundleLibRuntimeToJarDebug UP-TO-DATE
-> Task :core:design:processDebugJavaRes UP-TO-DATE
 > Task :app:mergeDebugResources UP-TO-DATE
-> Task :core:data:compileDebugJavaWithJavac UP-TO-DATE
-> Task :core:design:createFullJarDebug UP-TO-DATE
 > Task :app:packageDebugResources UP-TO-DATE
-> Task :core:design:bundleLibRuntimeToDirDebug UP-TO-DATE
-> Task :core:design:copyDebugJniLibsProjectOnly UP-TO-DATE
 > Task :app:parseDebugLocalResources UP-TO-DATE
 > Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
 > Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :core:design:compileDebugKotlin UP-TO-DATE
+> Task :core:design:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:design:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:data:compileDebugKotlin UP-TO-DATE
+> Task :core:design:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:design:processDebugJavaRes UP-TO-DATE
+> Task :core:design:createFullJarDebug UP-TO-DATE
+> Task :core:design:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:design:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:design:mergeDebugNativeLibs NO-SOURCE
+> Task :core:design:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:data:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
 > Task :core:data:transformDebugClassesWithAsm UP-TO-DATE
 > Task :core:data:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :core:data:mergeDebugShaders UP-TO-DATE
@@ -71,12 +74,9 @@
 > Task :core:data:generateDebugAssets UP-TO-DATE
 > Task :core:data:mergeDebugAssets UP-TO-DATE
 > Task :core:data:bundleLibRuntimeToJarDebug UP-TO-DATE
-> Task :app:processDebugMainManifest UP-TO-DATE
-> Task :app:processDebugManifest UP-TO-DATE
 > Task :core:data:processDebugJavaRes UP-TO-DATE
 > Task :core:data:createFullJarDebug UP-TO-DATE
 > Task :core:data:bundleLibRuntimeToDirDebug UP-TO-DATE
-> Task :app:processDebugManifestForPackage UP-TO-DATE
 > Task :core:data:mergeDebugJniLibFolders UP-TO-DATE
 > Task :core:data:mergeDebugNativeLibs NO-SOURCE
 > Task :core:data:copyDebugJniLibsProjectOnly UP-TO-DATE
@@ -127,14 +127,14 @@
 > Task :app:mergeDebugAndroidTestAssets
 > Task :app:compressDebugAndroidTestAssets FROM-CACHE
 > Task :app:desugarDebugAndroidTestFileDependencies FROM-CACHE
-> Task :app:mergeDebugAndroidTestJniLibFolders
-> Task :app:checkDebugAndroidTestDuplicateClasses
-> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :app:mergeDebugAndroidTestResources
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
 > Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
 > Task :app:validateSigningDebugAndroidTest
-> Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :app:mergeLibDexDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
 > Task :app:processDebugAndroidTestResources
 > Task :app:mergeExtDexDebugAndroidTest
 > Task :app:kspDebugAndroidTestKotlin
@@ -158,7 +158,7 @@ Starting 2 tests on emulator-5554 - 14
 emulator-5554 - 14 Tests 0/2 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 1/2 completed. (0 skipped) (0 failed)
 Finished 2 tests on emulator-5554 - 14
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796680363000.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796682325299.json
 
-BUILD SUCCESSFUL in 1m 37s
+BUILD SUCCESSFUL in 1m 10s
 125 actionable tasks: 27 executed, 8 from cache, 90 up-to-date
