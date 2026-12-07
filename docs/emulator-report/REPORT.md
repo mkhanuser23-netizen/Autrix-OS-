@@ -1,13 +1,13 @@
 # AUTRIX emulator report
 
-Commit `da430a5b54a7f4e710639f28ce0a996c6b75fee9`. Emulated head unit: Android 14, 1280x720, density 320.
+Commit `1c89d69a1a5f7f05a230126b13deac5b825b4297`. Emulated head unit: Android 14, 1280x720, density 320.
 An emulator is not a real head unit: timings here are a guide, not a promise.
 
 ## Install
 - Installed: yes
 
 ## Startup
-- Cold start: 5001 ms
+- Cold start: 7276 ms
 
 ## Every screen, tapped through the dock
 - Nav: opened (dock shows it selected)
@@ -21,19 +21,19 @@ An emulator is not a real head unit: timings here are a guide, not a promise.
 
 ## Smoothness while moving between screens
 (The emulator draws with software, not a graphics chip, so these numbers are far slower than real hardware and only useful for spotting big changes.)
-- Total frames rendered: 221
-- Janky frames: 221 (100.00%)
-- Janky frames (legacy): 221 (100.00%)
+- Total frames rendered: 229
+- Janky frames: 228 (99.56%)
+- Janky frames (legacy): 229 (100.00%)
 - 50th percentile: 150ms
 - 90th percentile: 250ms
-- 99th percentile: 600ms
+- 99th percentile: 950ms
 
 ## Portrait
 - Portrait dock, Nav: opened
 - Portrait dock, Home: opened
 
 ## Memory
--  TOTAL PSS: 88007 TOTAL RSS: 210816 TOTAL SWAP (KB): 0
+-  TOTAL PSS: 89742 TOTAL RSS: 211204 TOTAL SWAP (KB): 0
 
 ## Accessibility (home screen)
 - Tappable elements Android sees with no text or label: 3 (Compose buttons often carry their label on a child; the JVM tests check this precisely)
@@ -46,4 +46,4 @@ An emulator is not a real head unit: timings here are a guide, not a promise.
 - Passed: no errors from Google's Accessibility Test Framework
 
 ## Startup profile and benchmarks
-- Measured startup profile: generated (20527 rules)
+- Measured startup profile: generated (20500 rules)
