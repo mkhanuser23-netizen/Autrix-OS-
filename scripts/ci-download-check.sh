@@ -64,6 +64,10 @@ for i in 1 2 3 4 5; do
     sleep 3
     f=$(adb shell 'ls /sdcard/Download/ 2>/dev/null' | tr -d '\r' | grep -m1 '^autrix.*\.apk$' || true)
     if [ -n "$f" ] && [ "$(adb shell stat -c %s "/sdcard/Download/$f" 2>/dev/null | tr -d '\r')" = "$WANT_SIZE" ]; then got=$f; break; fi
+    # Chrome sometimes starts to its home screen after a reset: ask it again to open the link
+    if [ $((t % 8)) = 0 ] && ! adb shell dumpsys activity activities | grep -m1 -i resumedactivity | grep -q chrome; then
+      adb shell am start -a android.intent.action.VIEW -d "$url" com.android.chrome >/dev/null 2>&1
+    fi
     dump_ui
     tapped=$(tap_any "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Got it" "Continue" \
       "Download anyway" "Keep" "Download" "Download again" "Create new file" "Allow") && seen="$seen, $tapped"
@@ -93,8 +97,13 @@ for i in 1 2 3 4 5; do
     [ "$t" = 2 ] && shot "attempt$i-2-installer"
     # Play Protect's "App scan recommended" box is taller than a 720-pixel screen: its buttons are
     # below the fold, so scroll it first, as a person would.
-    case "$s" in *"App scan recommended"*) adb shell input swipe 640 560 640 120 400; sleep 1; dump_ui; shot "attempt$i-2-play-protect";; esac
-    b=$(tap_any "Install without scanning" "Install anyway" "Install" "Update" "Scan app" "More details" "Settings" "OK") && taps="$taps, $b"
+    case "$s" in *"App scan recommended"*|*"looks safe"*) shot "attempt$i-2-play-protect-$t";; esac
+    labels=("Install without scanning" "Install anyway" "Install" "Update" "Continue" "Scan app" "More details" "Settings" "OK")
+    if ! b=$(tap_any "${labels[@]}"); then
+      adb shell input swipe 640 560 640 120 400; sleep 1; dump_ui   # its buttons may be below the fold
+      b=$(tap_any "${labels[@]}") || b=""
+    fi
+    [ -n "$b" ] && taps="$taps, $b"
     # "Allow from this source" switch, if Android sent us to settings
     dump_ui; tap_any "Allow from this source" >/dev/null && adb shell input keyevent KEYCODE_BACK || true
   done
