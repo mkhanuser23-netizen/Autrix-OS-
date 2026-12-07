@@ -52,6 +52,14 @@ jobs:
           sed -i 's/^          //' notes.md
           gh release delete latest-test-build --yes --cleanup-tag || true
           gh release create latest-test-build autrix-test.apk autrix-full-debug.apk --prerelease --title "AUTRIX test build" --notes-file notes.md --target "$GITHUB_SHA"
+          # Versioned release, also reachable at /releases/latest/download/autrix.apk
+          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          cp autrix-test.apk autrix.apk
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" autrix.apk autrix-full-debug.apk --clobber
+          else
+            gh release create "v$V" autrix.apk autrix-full-debug.apk --latest --title "AUTRIX $V (test build)" --notes-file notes.md --target "$GITHUB_SHA"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: apks
@@ -59,6 +67,37 @@ jobs:
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/sideload/*.apk
             app/build/outputs/apk/release/*.apk
+
+  download-check:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apks, path: app/build/outputs/apk }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download from the public link in Chrome and install, five times (Play Protect on)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_tablet
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1280x720
+          script: bash scripts/ci-download-check.sh
+      - name: Save the report in the repository
+        if: always()
+        run: |
+          git config user.name "autrix-ci"
+          git config user.email "autrix-ci@users.noreply.github.com"
+          git add -f docs/download-report || true
+          git commit -m "Download check for ${GITHUB_SHA::7} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
 
   head-unit-emulator:
     needs: build

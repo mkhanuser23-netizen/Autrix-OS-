@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Runs inside GitHub Actions on an emulator with Google Play (so Play Protect is present).
+# Does what a person does on a head unit, five times: open the public download link in Chrome,
+# download the APK, open it, install it through Android's installer, start AUTRIX, then remove it.
+# Writes docs/download-report/ (REPORT.md and a screenshot of each step).
+set -uo pipefail
+PKG=com.autrix.launcher
+OUT=docs/download-report
+rm -rf "$OUT"; mkdir -p "$OUT"
+R="$OUT/REPORT.md"
+UI="$OUT/.ui.xml"
+fail=0
+note() { echo "$*" | tee -a "$R"; }
+dump_ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$UI" >/dev/null 2>&1 || : > "$UI"; }
+texts() { python3 - "$UI" <<'EOF'
+import re, sys
+xml = open(sys.argv[1], encoding="utf-8", errors="ignore").read()
+print(" | ".join(t for t in re.findall(r' text="([^"]+)"', xml)))
+EOF
+}
+tap_any() { # tap the first of the given labels that is on screen; prints the label it tapped
+  local l xy
+  for l in "$@"; do
+    xy=$(python3 scripts/ci-tap.py "$UI" "$l" 2>/dev/null) && { adb shell input tap $xy; echo "$l"; return 0; }
+  done; return 1
+}
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+
+URLS=(
+  "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/autrix.apk"
+  "https://github.com/${GITHUB_REPOSITORY}/releases/download/latest-test-build/autrix-test.apk"
+)
+EXPECT=app/build/outputs/apk/sideload/app-sideload.apk
+WANT_SHA=$(sha256sum "$EXPECT" | cut -d' ' -f1); WANT_SIZE=$(stat -c %s "$EXPECT")
+
+note "# AUTRIX download and install check"
+note ""
+note "Commit \`${GITHUB_SHA:-local}\`. Emulator: Android $(adb shell getprop ro.build.version.release | tr -d '\r') with Google Play and Play Protect, Chrome $(adb shell dumpsys package com.android.chrome | grep -m1 versionName | tr -d '\r ' | sed 's/versionName=//')."
+note "Each attempt: open the link in Chrome, download, tap Open, install with Android's installer, start AUTRIX, uninstall."
+note "Expected file: $WANT_SIZE bytes, SHA-256 \`$WANT_SHA\` (the APK this commit built)."
+note "An emulator with no Google account is not a real head unit: Play Protect's cloud checks may differ on a signed-in device."
+note ""
+
+adb shell settings put global package_verifier_enable 1 2>/dev/null || true
+adb shell settings put global verifier_verify_adb_installs 1 2>/dev/null || true
+adb shell appops set com.android.chrome REQUEST_INSTALL_PACKAGES allow 2>/dev/null || true
+adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+
+passed=0
+for i in 1 2 3 4 5; do
+  url=${URLS[$(( (i - 1) % 2 ))]}
+  note "## Attempt $i"
+  note "- Link: $url"
+  adb uninstall $PKG >/dev/null 2>&1 || true
+  adb shell 'rm -f /sdcard/Download/autrix*' 2>/dev/null || true
+  adb shell input keyevent KEYCODE_HOME
+  adb shell am start -a android.intent.action.VIEW -d "$url" com.android.chrome >/dev/null 2>&1
+  # Download: get past Chrome's first-run screens and its "this type of file can harm" question.
+  got=""; seen=""
+  for t in $(seq 1 60); do
+    sleep 3
+    f=$(adb shell 'ls /sdcard/Download/ 2>/dev/null' | tr -d '\r' | grep -m1 '^autrix.*\.apk$' || true)
+    if [ -n "$f" ] && [ "$(adb shell stat -c %s "/sdcard/Download/$f" 2>/dev/null | tr -d '\r')" = "$WANT_SIZE" ]; then got=$f; break; fi
+    dump_ui
+    tapped=$(tap_any "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Got it" "Continue" \
+      "Download anyway" "Keep" "Download" "Download again" "Create new file" "Allow") && seen="$seen, $tapped"
+  done
+  shot "attempt$i-1-downloaded"
+  if [ -z "$got" ]; then
+    note "- Download: **failed** (screen: $(texts | cut -c1-300))"; fail=1; note ""; continue
+  fi
+  sha=$(adb shell sha256sum "/sdcard/Download/$got" | cut -d' ' -f1 | tr -d '\r')
+  if [ "$sha" = "$WANT_SHA" ]; then note "- Download: yes, \`$got\`, $WANT_SIZE bytes, SHA-256 matches${seen:+ (tapped: ${seen#, })}"
+  else note "- Download: **wrong file** (SHA-256 $sha)"; fail=1; note ""; continue; fi
+
+  # Install the way a person does: Open from Chrome, then Android's installer.
+  how="Chrome's Open button"; said=""
+  dump_ui; tap_any "Open" >/dev/null || {
+    how="Downloads folder"
+    id=$(adb shell content query --uri content://media/external/downloads --projection _id:_display_name 2>/dev/null \
+      | tr -d '\r' | grep "_display_name=$got" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+    [ -n "$id" ] && adb shell am start -a android.intent.action.VIEW -t application/vnd.android.package-archive \
+      -d "content://media/external/downloads/$id" --grant-read-uri-permission >/dev/null 2>&1
+  }
+  for t in $(seq 1 40); do
+    sleep 3
+    adb shell pm path $PKG >/dev/null 2>&1 && break
+    dump_ui; s=$(texts)
+    case "$s" in *Protect*|*harmful*|*lock*|*nsafe*|*scan*|*Scan*) said="$said / $s";; esac
+    [ "$t" = 2 ] && shot "attempt$i-2-installer"
+    tap_any "Install" "Install anyway" "Update" "Scan app" "Install without scanning" "Settings" "OK" >/dev/null || true
+    # "Allow from this source" switch, if Android sent us to settings
+    dump_ui; tap_any "Allow from this source" >/dev/null && adb shell input keyevent KEYCODE_BACK || true
+  done
+  if adb shell pm path $PKG >/dev/null 2>&1; then
+    note "- Install: yes, through Android's installer, opened from $how${said:+. Play Protect said: ${said# / }}"
+  else
+    note "- Install: **failed** from $how (screen: $(texts | cut -c1-300))${said:+. Play Protect said: ${said# / }}"
+    shot "attempt$i-2-install-failed"; fail=1; note ""; continue
+  fi
+  vc=$(adb shell dumpsys package $PKG | grep -m1 -o 'versionName=[^ ]*' | tr -d '\r')
+  adb logcat -c
+  adb shell am start -W -n $PKG/com.autrix.MainActivity >/dev/null 2>&1; sleep 8
+  shot "attempt$i-3-running"
+  if adb shell pidof $PKG >/dev/null && ! adb logcat -d | grep -q "FATAL EXCEPTION"; then
+    note "- Starts: yes ($vc), no crash"; passed=$((passed + 1))
+  else note "- Starts: **no** or crashed"; fail=1; fi
+  adb shell am force-stop $PKG
+  note ""
+done
+
+note "## Result"
+note "- $passed of 5 attempts downloaded, installed and started."
+[ $fail = 0 ] && note "Result: PASS" || note "Result: FAIL"
+rm -f "$UI"
+exit $fail
