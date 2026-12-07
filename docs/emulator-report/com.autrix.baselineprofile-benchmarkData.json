@@ -1,0 +1,167 @@
+{
+    "context": {
+        "build": {
+            "brand": "google",
+            "device": "emu64xa",
+            "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys",
+            "id": "UE1A.230829.050",
+            "model": "sdk_gphone64_x86_64",
+            "type": "userdebug",
+            "version": {
+                "codename": "REL",
+                "sdk": 34
+            }
+        },
+        "cpuCoreCount": 2,
+        "cpuLocked": false,
+        "cpuMaxFreqHz": 2000,
+        "memTotalBytes": 4112920576,
+        "sustainedPerformanceModeEnabled": false,
+        "artMainlineVersion": 340818082,
+        "osCodenameAbbreviated": "U",
+        "compilationMode": "run-from-apk",
+        "payload": {}
+    },
+    "benchmarks": [
+        {
+            "name": "startupWithProfile",
+            "params": {},
+            "className": "com.autrix.baselineprofile.StartupBenchmark",
+            "totalRunTimeNs": 72573023422,
+            "metrics": {
+                "timeToInitialDisplayMs": {
+                    "minimum": 3336.639038,
+                    "maximum": 3768.303903,
+                    "median": 3657.2696690000002,
+                    "coefficientOfVariation": 0.04309921253955426,
+                    "runs": [
+                        3768.303903,
+                        3735.887439,
+                        3666.637279,
+                        3738.504682,
+                        3477.440217,
+                        3647.902059,
+                        3336.639038,
+                        3487.933497
+                    ]
+                }
+            },
+            "sampledMetrics": {},
+            "warmupIterations": 0,
+            "repeatIterations": 8,
+            "thermalThrottleSleepSeconds": 0,
+            "profilerOutputs": [
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 0",
+                    "filename": "StartupBenchmark_startupWithProfile_iter000_2026-12-07-12-31-09.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 1",
+                    "filename": "StartupBenchmark_startupWithProfile_iter001_2026-12-07-12-31-18.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 2",
+                    "filename": "StartupBenchmark_startupWithProfile_iter002_2026-12-07-12-31-26.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 3",
+                    "filename": "StartupBenchmark_startupWithProfile_iter003_2026-12-07-12-31-35.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 4",
+                    "filename": "StartupBenchmark_startupWithProfile_iter004_2026-12-07-12-31-42.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 5",
+                    "filename": "StartupBenchmark_startupWithProfile_iter005_2026-12-07-12-31-50.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 6",
+                    "filename": "StartupBenchmark_startupWithProfile_iter006_2026-12-07-12-31-58.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 7",
+                    "filename": "StartupBenchmark_startupWithProfile_iter007_2026-12-07-12-32-06.perfetto-trace"
+                }
+            ]
+        },
+        {
+            "name": "startupWithoutProfile",
+            "params": {},
+            "className": "com.autrix.baselineprofile.StartupBenchmark",
+            "totalRunTimeNs": 59469217181,
+            "metrics": {
+                "timeToInitialDisplayMs": {
+                    "minimum": 3045.35985,
+                    "maximum": 3500.811776,
+                    "median": 3258.885066,
+                    "coefficientOfVariation": 0.04928233482456942,
+                    "runs": [
+                        3500.811776,
+                        3139.35072,
+                        3320.160092,
+                        3341.062856,
+                        3104.173915,
+                        3197.61004,
+                        3045.35985,
+                        3413.264399
+                    ]
+                }
+            },
+            "sampledMetrics": {},
+            "warmupIterations": 0,
+            "repeatIterations": 8,
+            "thermalThrottleSleepSeconds": 0,
+            "profilerOutputs": [
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 0",
+                    "filename": "StartupBenchmark_startupWithoutProfile_iter000_2026-12-07-12-32-16.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 1",
+                    "filename": "StartupBenchmark_startupWithoutProfile_iter001_2026-12-07-12-32-23.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 2",
+                    "filename": "StartupBenchmark_startupWithoutProfile_iter002_2026-12-07-12-32-30.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 3",
+                    "filename": "StartupBenchmark_startupWithoutProfile_iter003_2026-12-07-12-32-38.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 4",
+                    "filename": "StartupBenchmark_startupWithoutProfile_iter004_2026-12-07-12-32-45.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 5",
+                    "filename": "StartupBenchmark_startupWithoutProfile_iter005_2026-12-07-12-32-52.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 6",
+                    "filename": "StartupBenchmark_startupWithoutProfile_iter006_2026-12-07-12-32-58.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 7",
+                    "filename": "StartupBenchmark_startupWithoutProfile_iter007_2026-12-07-12-33-06.perfetto-trace"
+                }
+            ]
+        }
+    ]
+}
