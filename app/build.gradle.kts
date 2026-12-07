@@ -31,6 +31,14 @@ android {
     // AUTRIX_KEYSTORE, AUTRIX_KEYSTORE_PASSWORD, AUTRIX_KEY_ALIAS, AUTRIX_KEY_PASSWORD.
     val keystorePath = System.getenv("AUTRIX_KEYSTORE")
     signingConfigs {
+        // Test builds (debug) use a key that is committed on purpose and is NOT secret, so every
+        // test build installs over the previous one. Never use it for a store or production release.
+        getByName("debug") {
+            storeFile = file("autrix-test.keystore")
+            storePassword = "autrix-test"
+            keyAlias = "autrix-test"
+            keyPassword = "autrix-test"
+        }
         if (keystorePath != null && file(keystorePath).exists()) {
             create("release") {
                 storeFile = file(keystorePath)

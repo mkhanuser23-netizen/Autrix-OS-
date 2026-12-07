@@ -45,3 +45,9 @@ Reviewed against the source in this repository. "Checked by test" means an autom
 
 - Test on real hardware: an ELM327 adapter, the head unit's speech recognizer and its GPS.
 - The device token is extractable from an APK. Treat it as a speed bump and keep the backend's rate limits on.
+
+## Test-build signing key
+`app/autrix-test.keystore` is committed on purpose and is **public**. It signs debug test builds only (the
+"AUTRIX test build" download on GitHub Releases), so each test build installs over the previous one.
+Anyone could sign an APK with it, so install test builds only from this repository's Releases page.
+Production releases must be signed with a private key (`scripts/make-keystore.sh`), which never enters the repository.
