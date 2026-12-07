@@ -91,8 +91,8 @@ for i in 1 2 3 4 5; do
   }
   for t in $(seq 1 40); do
     sleep 3
-    adb shell pm path $PKG >/dev/null 2>&1 && break
     dump_ui; s=$(texts)
+    case "$s" in *"App installed"*) break;; esac
     case "$s" in *Protect*|*harmful*|*lock*|*nsafe*|*scan*|*Scan*) case "$said" in *"$s"*) ;; *) said="$said / $s";; esac;; esac
     [ "$t" = 2 ] && shot "attempt$i-2-installer"
     # Play Protect's "App scan recommended" box is taller than a 720-pixel screen: its buttons are
@@ -100,7 +100,7 @@ for i in 1 2 3 4 5; do
     case "$s" in *"App scan recommended"*|*"looks safe"*) shot "attempt$i-2-play-protect-$t";; esac
     # Chrome can drift into its own download settings: leave them
     case "$s" in *"Download location"*) adb shell input keyevent KEYCODE_BACK; continue;; esac
-    labels=("Install without scanning" "Install anyway" "Install" "Update" "Continue" "Scan app" "More details" "OK")
+    labels=("Install without scanning" "Install anyway" "Install" "Update" "Continue" "Scan app" "More details" "OK" "$got")
     case "$s" in *"unknown apps"*|*"not allowed"*|*"isn't allowed"*) labels+=("Settings");; esac
     if ! b=$(tap_any "${labels[@]}"); then
       adb shell input swipe 640 560 640 120 400; sleep 1; dump_ui   # its buttons may be below the fold
@@ -117,11 +117,15 @@ for i in 1 2 3 4 5; do
     shot "attempt$i-2-install-failed"; fail=1; note ""; continue
   fi
   vc=$(adb shell dumpsys package $PKG | grep -m1 -o 'versionName=[^ ]*' | tr -d '\r')
-  adb logcat -c
-  adb shell am start -W -n $PKG/com.autrix.MainActivity >/dev/null 2>&1; sleep 8
+  adb logcat -c; adb logcat -b crash -c 2>/dev/null
+  # Start it the way a person does: "Open" on Android's "App installed" box
+  dump_ui; opened="the installer's Open button"
+  tap_any "Open" >/dev/null || { opened="the app list"; adb shell am start -n $PKG/com.autrix.MainActivity >/dev/null 2>&1; }
+  sleep 10
   shot "attempt$i-3-running"
-  if adb shell pidof $PKG >/dev/null && ! adb logcat -d | grep -q "FATAL EXCEPTION"; then
-    note "- Starts: yes ($vc), no crash"; passed=$((passed + 1))
+  if adb shell dumpsys activity activities | grep -i resumedactivity | grep -q $PKG && adb shell pidof $PKG >/dev/null \
+     && ! adb logcat -d -b crash,main | grep -A2 "FATAL EXCEPTION" | grep -q "Process: $PKG"; then
+    note "- Starts: yes ($vc) from $opened, on screen, no crash"; passed=$((passed + 1))
   else note "- Starts: **no** or crashed"; fail=1; fi
   adb shell am force-stop $PKG
   note ""
