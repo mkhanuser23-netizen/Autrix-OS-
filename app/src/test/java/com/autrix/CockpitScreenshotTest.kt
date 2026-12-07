@@ -138,6 +138,27 @@ class CockpitScreenshotTest {
     @Config(qualifiers = "w1280dp-h720dp-land-mdpi")
     fun mediaScreen() = shot("media-playing", UserPreferences(), sample = true, openDock = "Media")
 
+    // High-resolution renders for the promo video (docs/promo). Only when AUTRIX_AD_SHOTS=1.
+    private fun adOnly() = org.junit.Assume.assumeTrue(System.getenv("AUTRIX_AD_SHOTS") == "1")
+
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-xhdpi")
+    fun adHomeNight() { adOnly(); shot("ad-home-night", UserPreferences(), sample = true) }
+
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-xhdpi")
+    fun adHomeDay() { adOnly(); shot("ad-home-day", UserPreferences(themeMode = ThemeMode.DAY, drivingMode = DrivingMode.PARKED, dashboardWidgets = DashboardWidget.entries), sample = true) }
+
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-xhdpi")
+    fun adMedia() { adOnly(); shot("ad-media", UserPreferences(), sample = true, openDock = "Media") }
+
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-xhdpi")
+    fun adVehicle() { adOnly(); shot("ad-vehicle", UserPreferences(drivingMode = DrivingMode.PARKED), sample = true, openDock = "Vehicle") }
+
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-xhdpi")
+    fun adWeather() { adOnly(); shot("ad-weather", UserPreferences(), sample = true, openDock = "Weather") }
+
+    @Test @Config(qualifiers = "w720dp-h1280dp-port-xhdpi")
+    fun adPortrait() { adOnly(); shot("ad-portrait", UserPreferences(), sample = true) }
+
     private fun shot(name: String, prefs: UserPreferences, sample: Boolean = false, openDock: String? = null) {
         val repo = FakePreferencesRepository().apply { state.value = prefs }
         val vm = RootViewModel(repo)

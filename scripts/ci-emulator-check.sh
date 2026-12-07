@@ -18,14 +18,14 @@ open_tab() { # tap a dock tab by its label, then confirm the dock shows it as se
 }
 landscape() { # rotation numbers differ between devices: pick the one that gives a wide screen
   for r in 0 1 2 3; do
-    adb shell settings put system user_rotation $r; sleep 3
+    adb shell settings put system user_rotation $r; adb shell wm user-rotation lock $r >/dev/null 2>&1; sleep 5
     adb exec-out screencap -p > "$OUT/.probe.png"
     python3 -c "import struct,sys;d=open(sys.argv[1],'rb').read(24);w,h=struct.unpack('>II',d[16:24]);sys.exit(0 if w>h else 1)" "$OUT/.probe.png" && { LAND=$r; return 0; }
   done; return 1
 }
 portrait() {
   for r in 0 1 2 3; do
-    adb shell settings put system user_rotation $r; sleep 3
+    adb shell settings put system user_rotation $r; adb shell wm user-rotation lock $r >/dev/null 2>&1; sleep 5
     adb exec-out screencap -p > "$OUT/.probe.png"
     python3 -c "import struct,sys;d=open(sys.argv[1],'rb').read(24);w,h=struct.unpack('>II',d[16:24]);sys.exit(0 if h>w else 1)" "$OUT/.probe.png" && return 0
   done; return 1
@@ -94,6 +94,20 @@ if adb logcat -d | grep -A20 "FATAL EXCEPTION" | grep -q "$PKG"; then
   note "- **Crash found**, see crash.txt"; adb logcat -d | grep -A40 "FATAL EXCEPTION" > "$OUT/crash.txt"; fail=1
 else note "- None"; fi
 adb shell pidof $PKG >/dev/null && note "- Still running at the end: yes" || { note "- Still running at the end: **NO**"; fail=1; }
+
+note ""; note "## Google accessibility checks (every screen, landscape and portrait)"
+if ./gradlew :app:connectedDebugAndroidTest > "$OUT/accessibility.log" 2>&1; then
+  note "- Passed: no errors from Google's Accessibility Test Framework"
+else
+  note "- **Found problems** (details in accessibility.log):"; fail=1
+  python3 - <<'PY' | tee -a "$R"
+import glob,re,html
+for p in glob.glob("app/build/outputs/androidTest-results/connected/**/TEST-*.xml", recursive=True):
+    for name, msg in re.findall(r'<testcase name="([^"]+)"[^>]*>\s*<failure message="([^"]*)', open(p).read()):
+        print(f"  - {name}: {html.unescape(msg)[:600]}")
+PY
+fi
+adb install -r app/build/outputs/apk/debug/app-debug.apk >/dev/null 2>&1 || true
 
 note ""; note "## Startup profile and benchmarks"
 ARGS=-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR,LOW-BATTERY,UNLOCKED
