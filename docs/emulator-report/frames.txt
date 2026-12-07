@@ -1,29 +1,29 @@
 Applications Graphics Acceleration Info:
-Uptime: 126511 Realtime: 126511
+Uptime: 129787 Realtime: 129787
 
-** Graphics info for pid 3427 [com.autrix.launcher] **
+** Graphics info for pid 3635 [com.autrix.launcher] **
 
-Stats since: 56153739504ns
-Total frames rendered: 311
-Janky frames: 305 (98.07%)
-Janky frames (legacy): 311 (100.00%)
-50th percentile: 121ms
-90th percentile: 150ms
-95th percentile: 200ms
-99th percentile: 500ms
-Number Missed Vsync: 280
-Number High input latency: 10
-Number Slow UI thread: 256
-Number Slow bitmap uploads: 103
-Number Slow issue draw commands: 305
-Number Frame deadline missed: 305
-Number Frame deadline missed (legacy): 307
-HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=1 40ms=0 42ms=0 44ms=1 46ms=0 48ms=1 53ms=3 57ms=0 61ms=0 65ms=3 69ms=1 73ms=4 77ms=3 81ms=5 85ms=9 89ms=18 93ms=17 97ms=15 101ms=25 105ms=16 109ms=15 113ms=8 117ms=10 121ms=14 125ms=5 129ms=13 133ms=9 150ms=89 200ms=12 250ms=6 300ms=3 350ms=0 400ms=0 450ms=1 500ms=1 550ms=1 600ms=0 650ms=1 700ms=1 750ms=0 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+Stats since: 61367709510ns
+Total frames rendered: 251
+Janky frames: 242 (96.41%)
+Janky frames (legacy): 251 (100.00%)
+50th percentile: 125ms
+90th percentile: 200ms
+95th percentile: 300ms
+99th percentile: 700ms
+Number Missed Vsync: 226
+Number High input latency: 12
+Number Slow UI thread: 203
+Number Slow bitmap uploads: 86
+Number Slow issue draw commands: 242
+Number Frame deadline missed: 242
+Number Frame deadline missed (legacy): 248
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=0 48ms=1 53ms=1 57ms=0 61ms=0 65ms=0 69ms=0 73ms=3 77ms=3 81ms=4 85ms=6 89ms=8 93ms=7 97ms=15 101ms=18 105ms=14 109ms=17 113ms=10 117ms=13 121ms=5 125ms=10 129ms=11 133ms=12 150ms=56 200ms=13 250ms=8 300ms=5 350ms=3 400ms=3 450ms=0 500ms=1 550ms=1 600ms=0 650ms=0 700ms=1 750ms=2 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
 50th gpu percentile: 4950ms
 90th gpu percentile: 4950ms
 95th gpu percentile: 4950ms
 99th gpu percentile: 4950ms
-GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=1 24ms=0 25ms=0 4950ms=310
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=1 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=250
 
 Pipeline=Skia (OpenGL)
 Memory policy:
@@ -33,30 +33,30 @@ Memory policy:
   GPU Context timeout: 10
 Contexts: 1 (stopped = 0)
 CPU Caches:
-  Glyph Cache: 162.10 KB (1 entry)
-  Glyph Count: 39 
+  Glyph Cache: 139.39 KB (1 entry)
+  Glyph Count: 34 
 Total CPU memory usage:
-  165990 bytes, 162.10 KB (0.00 bytes is purgeable)
+  142738 bytes, 139.39 KB (0.00 bytes is purgeable)
 GPU Caches:
   Other:
-    Other: 20.86 KB (1 entry)
     Buffer Object: 2.50 KB (4 entries)
+    Other: 16.28 KB (1 entry)
     StencilAttachment: 496.00 KB (5 entries)
   Image:
-    Texture: 1.75 MB (8 entries)
+    Texture: 2.00 MB (9 entries)
   Scratch:
     RenderTarget: 7.98 MB (15 entries)
-    Texture: 2.50 MB (6 entries)
+    Texture: 2.25 MB (5 entries)
     Buffer Object: 174.00 KB (5 entries)
 Total GPU memory usage:
-  13534644 bytes, 12.91 MB (9.51 MB is purgeable)
+  13529956 bytes, 12.90 MB (9.51 MB is purgeable)
 
 Profile data in ms:
 
-	com.autrix.launcher/com.autrix.MainActivity/android.view.ViewRootImpl@92f8407 (visibility=0)
+	com.autrix.launcher/com.autrix.MainActivity/android.view.ViewRootImpl@5ef11a4 (visibility=0)
 View hierarchy:
 
-  com.autrix.launcher/com.autrix.MainActivity/android.view.ViewRootImpl@92f8407
+  com.autrix.launcher/com.autrix.MainActivity/android.view.ViewRootImpl@5ef11a4
   9 views, 15.55 kB of render nodes
 
 

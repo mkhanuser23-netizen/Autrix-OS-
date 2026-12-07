@@ -1,13 +1,13 @@
 # AUTRIX emulator report
 
-Commit `4966841ab2d5598e015359881a3a1a00a1e2c41c`. Emulated head unit: Android 14, 1280x720, density 320.
+Commit `fe5dedd597cc7c2bf99e8a0dacfa9a5e1a93df6e`. Emulated head unit: Android 14, 1280x720, density 320.
 An emulator is not a real head unit: timings here are a guide, not a promise.
 
 ## Install
 - Installed: yes
 
 ## Startup
-- Cold start: 5064 ms
+- Cold start: 4526 ms
 
 ## Every screen, tapped through the dock
 - Nav: opened (dock shows it selected)
@@ -21,19 +21,19 @@ An emulator is not a real head unit: timings here are a guide, not a promise.
 
 ## Smoothness while moving between screens
 (The emulator draws with software, not a graphics chip, so these numbers are far slower than real hardware and only useful for spotting big changes.)
-- Total frames rendered: 311
-- Janky frames: 305 (98.07%)
-- Janky frames (legacy): 311 (100.00%)
-- 50th percentile: 121ms
-- 90th percentile: 150ms
-- 99th percentile: 500ms
+- Total frames rendered: 251
+- Janky frames: 242 (96.41%)
+- Janky frames (legacy): 251 (100.00%)
+- 50th percentile: 125ms
+- 90th percentile: 200ms
+- 99th percentile: 700ms
 
 ## Portrait
 - Portrait dock, Nav: opened
 - Portrait dock, Home: opened
 
 ## Memory
--  TOTAL PSS: 93366 TOTAL RSS: 215604 TOTAL SWAP (KB): 0
+-  TOTAL PSS: 95735 TOTAL RSS: 221732 TOTAL SWAP (KB): 0
 
 ## Accessibility (home screen)
 - Tappable elements Android sees with no text or label: 12 (Compose buttons often carry their label on a child; the JVM tests check this precisely)
@@ -43,15 +43,22 @@ An emulator is not a real head unit: timings here are a guide, not a promise.
 - Still running at the end: yes
 
 ## Google accessibility checks (every screen, landscape and portrait)
-- **Found problems** (details in accessibility.log):
+- **Found problems** (full results in accessibility-results/):
+  - everyScreenLandscape: <failure>com.google.android.apps.common.testing.accessibility.framework.integrations.espresso.AccessibilityViewCheckException: There was 1 accessibility result:
+  - everyScreenLandscape: View with bounds: [32,192][523,504]: This item may not have a label readable by screen readers. Reported by com.google.android.apps.common.testing.accessibility.framework.checks.SpeakableTextPresentCheck
+  - everyScreenPortrait: <failure>com.google.android.apps.common.testing.accessibility.framework.integrations.espresso.AccessibilityViewCheckException: There were 4 accessibility results:
+  - everyScreenPortrait: View with bounds: [32,192][472,295]: This item may not have a label readable by screen readers. Reported by com.google.android.apps.common.testing.accessibility.framework.checks.SpeakableTextPresentCheck,
+  - everyScreenPortrait: View with bounds: [127,544][204,648]: This item's width is 39dp. Consider making the width of this touch target 48dp or larger. Reported by com.google.android.apps.common.testing.accessibility.framework.checks.TouchTargetSizeCheck,
+  - everyScreenPortrait: View with bounds: [204,544][281,648]: This item's width is 39dp. Consider making the width of this touch target 48dp or larger. Reported by com.google.android.apps.common.testing.accessibility.framework.checks.TouchTargetSizeCheck,
+  - everyScreenPortrait: View with bounds: [281,544][358,648]: This item's width is 39dp. Consider making the width of this touch target 48dp or larger. Reported by com.google.android.apps.common.testing.accessibility.framework.checks.TouchTargetSizeCheck
 
 ## Startup profile and benchmarks
-- Measured startup profile: generated (20792 rules)
+- Measured startup profile: generated (20712 rules)
 - Benchmarks: ran
-- startupWithProfile · timeToInitialDisplayMs: median 2619.2, min 2490.6, max 2847.9
-- startupWithoutProfile · timeToInitialDisplayMs: median 2678.0, min 2496.6, max 2761.4
-- everydayJourneyFrames · frameCount: median 67.0, min 60.0, max 81.0
-- everydayJourneyFrames · frameDurationCpuMs: p50 92.0, p90 116.8, p99 146.5
-- everydayJourneyFrames · frameOverrunMs: p50 117.4, p90 148.0, p99 194.6
+- startupWithProfile · timeToInitialDisplayMs: median 2900.2, min 2628.6, max 3091.2
+- startupWithoutProfile · timeToInitialDisplayMs: median 2817.7, min 2594.8, max 2889.3
+- everydayJourneyFrames · frameCount: median 60.0, min 53.0, max 72.0
+- everydayJourneyFrames · frameDurationCpuMs: p50 93.7, p90 118.2, p99 144.0
+- everydayJourneyFrames · frameOverrunMs: p50 118.3, p90 154.2, p99 185.7
 
 Result: FAIL
