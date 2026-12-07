@@ -99,12 +99,16 @@ note ""; note "## Google accessibility checks (every screen, landscape and portr
 if ./gradlew :app:connectedDebugAndroidTest > "$OUT/accessibility.log" 2>&1; then
   note "- Passed: no errors from Google's Accessibility Test Framework"
 else
-  note "- **Found problems** (details in accessibility.log):"; fail=1
+  note "- **Found problems** (full results in accessibility-results/):"; fail=1
+  mkdir -p "$OUT/accessibility-results"; find app/build/outputs/androidTest-results -name "*.xml" -exec cp {} "$OUT/accessibility-results/" \; 2>/dev/null
   python3 - <<'PY' | tee -a "$R"
 import glob,re,html
 for p in glob.glob("app/build/outputs/androidTest-results/connected/**/TEST-*.xml", recursive=True):
-    for name, msg in re.findall(r'<testcase name="([^"]+)"[^>]*>\s*<failure message="([^"]*)', open(p).read()):
-        print(f"  - {name}: {html.unescape(msg)[:600]}")
+    x = open(p).read()
+    for name, body in re.findall(r'<testcase name="([^"]+)".*?>(.*?)</testcase>', x, re.S):
+        for line in html.unescape(body).splitlines():
+            if "View with bounds" in line or "accessibility result" in line:
+                print(f"  - {name}: {line.strip()[:400]}")
 PY
 fi
 adb install -r app/build/outputs/apk/debug/app-debug.apk >/dev/null 2>&1 || true

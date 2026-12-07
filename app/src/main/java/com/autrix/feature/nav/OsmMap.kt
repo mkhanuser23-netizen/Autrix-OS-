@@ -56,11 +56,12 @@ val LocalLiveMap = androidx.compose.runtime.staticCompositionLocalOf { true }
 
 @Composable
 fun OsmMapIfLive(showMyLocation: Boolean, night: Boolean, modifier: Modifier) {
-    if (LocalLiveMap.current) OsmMap(showMyLocation, night, recenterRequest = 0, modifier = modifier)
+    // Home preview: not interactive (a tap opens AUTRIX Nav), so screen readers skip the map itself.
+    if (LocalLiveMap.current) OsmMap(showMyLocation, night, recenterRequest = 0, modifier = modifier, decorative = true)
 }
 
 @Composable
-fun OsmMap(showMyLocation: Boolean, night: Boolean, recenterRequest: Int, focus: Place? = null, modifier: Modifier = Modifier) {
+fun OsmMap(showMyLocation: Boolean, night: Boolean, recenterRequest: Int, focus: Place? = null, modifier: Modifier = Modifier, decorative: Boolean = false) {
     val context = LocalContext.current
     val mapView = remember {
         configureOsmdroid(context)
@@ -72,6 +73,11 @@ fun OsmMap(showMyLocation: Boolean, night: Boolean, recenterRequest: Int, focus:
             controller.setZoom(3.0)
             controller.setCenter(GeoPoint(20.0, 0.0))
             overlays.add(CopyrightOverlay(context).apply { setAlignRight(true) })
+            if (decorative) {
+                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            } else {
+                contentDescription = "Map. Drag to move, pinch to zoom."
+            }
         }
     }
     val locationOverlay = remember { MyLocationNewOverlay(GpsMyLocationProvider(context), mapView) }
