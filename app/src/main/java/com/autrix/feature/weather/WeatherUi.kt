@@ -3,6 +3,11 @@ package com.autrix.feature.weather
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,6 +61,49 @@ private fun AllowLocation() {
         onClick = { launcher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) },
         icon = AutrixIcons.Nav,
     )
+}
+
+/** Compact weather strip that sits under the speed dial in the v2 cockpit. */
+@Composable
+fun WeatherCard(modifier: Modifier, onOpen: () -> Unit) {
+    val c = AutrixTheme.colors
+    val state by LocalWeather.current.state.collectAsStateWithLifecycle()
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+    Row(
+        modifier
+            .clip(shape)
+            .background(c.panelStrong)
+            .border(1.dp, c.line, shape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Open AUTRIX Weather", onClick = onOpen)
+            .padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val s = state
+        Column(Modifier.weight(1f)) {
+            if (s is WeatherState.Ready) {
+                Text(s.report.temperatureC.degrees(), style = AutrixType.Display.copy(fontSize = 44.sp, lineHeight = 46.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = c.ink)
+                Text(describeWeather(s.report.code, s.report.isDay), style = AutrixType.BodySmall, color = c.muted, maxLines = 1)
+            } else {
+                Text("—°", style = AutrixType.Display.copy(fontSize = 44.sp, lineHeight = 46.sp), color = c.muted)
+                Text(
+                    when (s) {
+                        WeatherState.NoPermission -> "Tap to allow location"
+                        WeatherState.Loading -> "Loading weather…"
+                        is WeatherState.Unavailable -> s.reason
+                        else -> ""
+                    },
+                    style = AutrixType.Caption, color = c.muted, maxLines = 2,
+                )
+            }
+        }
+        if (s is WeatherState.Ready) {
+            val tomorrow = s.report.daily.getOrNull(1)
+            Column(horizontalAlignment = Alignment.End) {
+                Text(if (s.stale) updatedLabel(s.report, true, short = true) else if (tomorrow != null) "Tomorrow" else updatedLabel(s.report, false, short = true), style = AutrixType.Caption, color = if (s.stale) c.warning else c.muted)
+                if (tomorrow != null) Text("${tomorrow.highC.degrees()} / ${tomorrow.lowC.degrees()}", style = AutrixType.Body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = c.ink)
+            }
+        }
+    }
 }
 
 @Composable

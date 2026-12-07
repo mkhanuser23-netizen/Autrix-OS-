@@ -135,12 +135,13 @@ class CockpitScreenshotTest {
         compose.setContent {
             if (sample) {
                 CompositionLocalProvider(
+                    com.autrix.feature.nav.LocalLiveMap provides false,
                     LocalMediaPlayback provides SampleMedia,
                     LocalWeather provides SampleWeather,
                     LocalVehicle provides DemoVehicleSource,
                 ) { AutrixRoot(vm = vm) }
             } else {
-                AutrixRoot(vm = vm)
+                CompositionLocalProvider(com.autrix.feature.nav.LocalLiveMap provides false) { AutrixRoot(vm = vm) }
             }
         }
         compose.mainClock.advanceTimeBy(2_000)

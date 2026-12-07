@@ -62,10 +62,10 @@ class RootViewModelTest {
     fun widgetsToggleWhenParked() {
         vm.toggleDrivingMode()
         assertEquals(DrivingMode.PARKED, vm.state.value.preferences.drivingMode)
-        vm.toggleWidget(DashboardWidget.WEATHER)
-        assertEquals(DashboardWidget.Default + DashboardWidget.WEATHER, repo.state.value.dashboardWidgets)
+        vm.toggleWidget(DashboardWidget.VEHICLE)
+        assertEquals(DashboardWidget.Default + DashboardWidget.VEHICLE, repo.state.value.dashboardWidgets)
         vm.toggleWidget(DashboardWidget.MEDIA)
-        assertEquals(listOf(DashboardWidget.NAVIGATION, DashboardWidget.INSTRUMENT, DashboardWidget.WEATHER), repo.state.value.dashboardWidgets)
+        assertEquals(listOf(DashboardWidget.NAVIGATION, DashboardWidget.INSTRUMENT, DashboardWidget.WEATHER, DashboardWidget.VEHICLE), repo.state.value.dashboardWidgets)
     }
 
     @Test

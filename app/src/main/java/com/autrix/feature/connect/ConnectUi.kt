@@ -4,6 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
+import com.autrix.core.design.AutrixIcon
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,6 +67,29 @@ fun ConnectChip(compact: Boolean, onClick: () -> Unit) {
         color = if (online && s.internet) c.accent else c.warning,
         onClick = onClick,
     )
+}
+
+/** Bluetooth, network and GPS at a glance. Lit when on, dimmed when off. Tap for details. */
+@Composable
+fun StatusIcons(gpsFix: Boolean, onClick: () -> Unit) {
+    val c = AutrixTheme.colors
+    val s by LocalConnect.current.status.collectAsStateWithLifecycle()
+    val online = s.link != Link.NONE
+    val desc = "Bluetooth ${s.bluetooth.label().lowercase()}, ${s.networkLabel()}, GPS ${if (gpsFix) "fix" else "no fix"}"
+    Row(
+        Modifier
+            .heightIn(min = 48.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Open AUTRIX Connect", onClick = onClick)
+            .semantics { contentDescription = desc }
+            .padding(horizontal = 10.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        AutrixIcon(AutrixIcons.Bluetooth, null, if (s.bluetooth == BluetoothStatus.ON) c.accent else c.muted.copy(alpha = 0.5f), size = 20.dp)
+        AutrixIcon(if (online) AutrixIcons.Wifi else AutrixIcons.Offline, null, if (online && s.internet) c.accent else c.warning, size = 20.dp)
+        AutrixIcon(AutrixIcons.Gps, null, if (gpsFix) c.accent else c.muted.copy(alpha = 0.5f), size = 20.dp)
+    }
 }
 
 @Composable

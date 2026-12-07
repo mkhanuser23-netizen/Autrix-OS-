@@ -51,6 +51,14 @@ private fun configureOsmdroid(context: Context) {
  * OpenStreetMap view. Shows the user's position only when [showMyLocation] is true
  * (location permission granted). Starts on a world view: no position is invented.
  */
+/** False in JVM screenshot tests, where a real map view cannot load tiles. */
+val LocalLiveMap = androidx.compose.runtime.staticCompositionLocalOf { true }
+
+@Composable
+fun OsmMapIfLive(showMyLocation: Boolean, night: Boolean, modifier: Modifier) {
+    if (LocalLiveMap.current) OsmMap(showMyLocation, night, recenterRequest = 0, modifier = modifier)
+}
+
 @Composable
 fun OsmMap(showMyLocation: Boolean, night: Boolean, recenterRequest: Int, focus: Place? = null, modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -63,7 +71,7 @@ fun OsmMap(showMyLocation: Boolean, night: Boolean, recenterRequest: Int, focus:
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
             controller.setZoom(3.0)
             controller.setCenter(GeoPoint(20.0, 0.0))
-            overlays.add(CopyrightOverlay(context))
+            overlays.add(CopyrightOverlay(context).apply { setAlignRight(true) })
         }
     }
     val locationOverlay = remember { MyLocationNewOverlay(GpsMyLocationProvider(context), mapView) }

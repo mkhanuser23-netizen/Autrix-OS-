@@ -1,6 +1,7 @@
 package com.autrix
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.autrix.core.model.DashboardWidget
@@ -51,7 +53,7 @@ class CockpitInteractionTest {
     private fun start(prefs: UserPreferences) {
         repo.state.value = prefs
         val vm = RootViewModel(repo)
-        compose.setContent { AutrixRoot(vm = vm) }
+        compose.setContent { CompositionLocalProvider(com.autrix.feature.nav.LocalLiveMap provides false) { AutrixRoot(vm = vm) } }
         compose.mainClock.advanceTimeBy(1_500)
         compose.waitForIdle()
     }
@@ -63,10 +65,10 @@ class CockpitInteractionTest {
 
     @Test fun themeChipSwitchesToDayFlight() {
         start(UserPreferences(themeMode = ThemeMode.NIGHT))
-        compose.onNodeWithText("Night").performClick()
+        compose.onNodeWithContentDescription("Night flight theme").performClick()
         settle()
         assertEquals(ThemeMode.DAY, repo.state.value.themeMode)
-        compose.onNodeWithText("Day").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Day flight theme").assertIsDisplayed()
     }
 
     @Test fun drivingChipTogglesParked() {
@@ -83,7 +85,7 @@ class CockpitInteractionTest {
         compose.onNodeWithText("AUTRIX SYSTEMS").assertIsDisplayed()
         compose.onAllNodesWithText("Home").onFirst().performClick()
         settle()
-        compose.onNodeWithText("INSTRUMENT").assertIsDisplayed()
+        compose.onNodeWithText("Where to?").assertIsDisplayed()
     }
 
     @Test fun homePanelsCannotBeChangedWhileDriving() {

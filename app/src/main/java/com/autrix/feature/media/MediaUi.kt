@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +40,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -95,7 +100,8 @@ private fun RoundControl(path: String, label: String, primary: Boolean, size: Dp
             .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
             .size(size)
             .clip(CircleShape)
-            .background(if (primary) c.accent else Color.Transparent)
+            .then(if (primary) Modifier.shadow(14.dp, CircleShape, ambientColor = c.accent, spotColor = c.accent) else Modifier)
+            .background(if (primary) Brush.verticalGradient(listOf(Color(0xFF7FE3FF), c.accent)) else SolidColor(c.panelStrong))
             .border(1.dp, if (primary) Color.Transparent else c.line, CircleShape)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
@@ -188,57 +194,147 @@ private fun AccessExplainer(compact: Boolean) {
     }
 }
 
-/** Media panel on the home cockpit. */
+/** Breathing glow behind the artwork, like light from an instrument panel. Still when motion is reduced. */
 @Composable
-fun HomeMediaPanel(modifier: Modifier, onOpen: () -> Unit, onOpenApps: () -> Unit) {
+private fun AmbientHalo(modifier: Modifier) {
+    val c = AutrixTheme.colors
+    val reduce = com.autrix.core.design.LocalReduceMotion.current
+    val breath = if (reduce) 0.7f else androidx.compose.animation.core.rememberInfiniteTransition(label = "halo").animateFloat(
+        0.55f, 0.9f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(3000, easing = AutrixMotion.Glide), androidx.compose.animation.core.RepeatMode.Reverse),
+        label = "breath",
+    ).value
+    Canvas(modifier) {
+        val center = Offset(size.width / 2, size.height * 0.45f)
+        val r = size.maxDimension * 0.55f
+        drawCircle(
+            Brush.radialGradient(listOf(c.accent.copy(alpha = 0.55f * breath), com.autrix.core.design.AutrixPalette.AviationBlue.copy(alpha = 0.3f * breath), Color.Transparent), center, r),
+            r, center,
+        )
+    }
+}
+
+/** Album art card. Without art it shows an AUTRIX placeholder, never a made-up cover. */
+@Composable
+private fun ArtCard(art: ImageBitmap?, modifier: Modifier) {
+    val c = AutrixTheme.colors
+    val shape = RoundedCornerShape(18.dp)
+    Box(
+        modifier
+            .shadow(18.dp, shape, clip = false)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(Color(0xFF0F4F80), Color(0xFF071321)))),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (art != null) {
+            Image(art, contentDescription = "Album art", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            Canvas(Modifier.fillMaxSize()) {
+                val center = Offset(size.width * 0.85f, size.height * 0.1f)
+                listOf(0.45f to 0.5f, 0.6f to 0.12f, 0.78f to 0.07f).forEach { (k, a) ->
+                    drawCircle(c.accent.copy(alpha = a), size.minDimension * k, center, style = Stroke(2.dp.toPx()))
+                }
+            }
+            AutrixIcon(AutrixIcons.Media, null, c.accent, size = 40.dp)
+        }
+    }
+}
+
+@Composable
+private fun TickProgress(np: NowPlaying) {
+    val c = AutrixTheme.colors
+    if (np.durationMs <= 0) return
+    val pos = np.positionAt(rememberElapsed(np.isPlaying))
+    val fraction = (pos.toFloat() / np.durationMs).coerceIn(0f, 1f)
+    Column {
+        Canvas(Modifier.fillMaxWidth().height(14.dp)) {
+            val n = 32
+            for (i in 0..n) {
+                val x = size.width * i / n
+                val h = if (i % 8 == 0) 8.dp.toPx() else 4.dp.toPx()
+                drawLine(c.muted.copy(alpha = 0.6f), Offset(x, 0f), Offset(x, h), 1.dp.toPx())
+            }
+            val y = size.height - 2.dp.toPx()
+            drawLine(c.track, Offset(0f, y), Offset(size.width, y), 4.dp.toPx(), StrokeCap.Round)
+            if (fraction > 0f) {
+                drawLine(
+                    Brush.horizontalGradient(listOf(com.autrix.core.design.AutrixPalette.AviationBlue, c.accent), 0f, size.width * fraction),
+                    Offset(0f, y), Offset(size.width * fraction, y), 4.dp.toPx(), StrokeCap.Round,
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            Text(formatDuration(pos), style = AutrixType.Caption, color = c.muted, modifier = Modifier.weight(1f))
+            Text(formatDuration(np.durationMs), style = AutrixType.Caption, color = c.muted)
+        }
+    }
+}
+
+/** Media panel on the home cockpit (v2). [wide] lays it out as a horizontal card for portrait screens. */
+@Composable
+fun HomeMediaPanel(modifier: Modifier, onOpen: () -> Unit, onOpenApps: () -> Unit, wide: Boolean = false) {
     val c = AutrixTheme.colors
     val media = LocalMediaPlayback.current
     val state by media.state.collectAsStateWithLifecycle()
-    GlassPanel(modifier, onClick = onOpen, onClickLabel = "Open AUTRIX Media") {
+    GlassPanel(modifier, contentPadding = 20.dp) {
         val np = (state as? MediaState.Active)?.nowPlaying
-        // Ambient glow from the album art, softly behind everything.
-        if (np?.art != null) {
-            Image(np.art, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(48.dp).alpha(0.35f))
+        AmbientHalo(Modifier.fillMaxSize().alpha(if (np != null) 1f else 0.45f))
+        if (np?.art != null && android.os.Build.VERSION.SDK_INT >= 31) {
+            Image(np.art, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(56.dp).alpha(0.3f))
         }
-        Canvas(Modifier.fillMaxSize()) {
-            drawCircle(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.22f), Color.Transparent), center = Offset(size.width * 0.5f, size.height * 0.3f), radius = size.width * 0.7f), radius = size.width * 0.7f, center = Offset(size.width * 0.5f, size.height * 0.3f))
-        }
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val small = maxHeight < 300.dp
-            val artMax = minOf(maxWidth * 0.55f, 140.dp)
-            AnimatedContent(
-                targetState = state,
-                contentKey = { it::class },
-                transitionSpec = { fadeIn(AutrixMotion.glide(AutrixMotion.STANDARD)) togetherWith fadeOut(AutrixMotion.glide(AutrixMotion.QUICK)) },
-                label = "media-panel",
-            ) { s ->
-                Column(Modifier.fillMaxSize()) {
-                    PanelHeader("AUTRIX MEDIA", trailing = (s as? MediaState.Active)?.nowPlaying?.appLabel?.uppercase())
-                    Spacer(Modifier.height(12.dp))
-                    when (s) {
-                        is MediaState.Active -> {
-                            val p = s.nowPlaying
-                            Artwork(p.art, if (small) 64.dp else artMax)
-                            Spacer(Modifier.height(12.dp))
+        AnimatedContent(
+            targetState = state,
+            contentKey = { it::class },
+            transitionSpec = { fadeIn(AutrixMotion.glide(AutrixMotion.STANDARD)) togetherWith fadeOut(AutrixMotion.glide(AutrixMotion.QUICK)) },
+            label = "media-panel",
+        ) { s ->
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val short = maxHeight < 300.dp
+                val artSide = minOf(maxHeight, 180.dp)
+                when (s) {
+                    is MediaState.Active -> {
+                        val p = s.nowPlaying
+                        val info: @Composable () -> Unit = {
                             Text(p.title, style = AutrixType.Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (p.artist != null) Text(p.artist, style = AutrixType.BodySmall, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Spacer(Modifier.height(10.dp))
-                            Progress(p, showTimes = false)
-                            Spacer(Modifier.weight(1f))
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Controls(p, media, big = false) }
+                            Text(listOfNotNull(p.artist, p.appLabel).joinToString(" · "), style = AutrixType.BodySmall, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        MediaState.NoAccess -> {
-                            Spacer(Modifier.weight(1f))
-                            AccessExplainer(compact = small)
+                        if (wide) {
+                            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                                ArtCard(p.art, Modifier.size(artSide).clickable(role = Role.Button, onClickLabel = "Open AUTRIX Media", onClick = onOpen))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    info()
+                                    TickProgress(p)
+                                    Controls(p, media, big = false)
+                                }
+                            }
+                        } else {
+                            Column(Modifier.fillMaxSize()) {
+                                Column(Modifier.weight(1f).fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Open AUTRIX Media", onClick = onOpen)) {
+                                    if (!short) ArtCard(p.art, Modifier.fillMaxWidth().weight(1f))
+                                    Spacer(Modifier.height(14.dp))
+                                    info()
+                                }
+                                Spacer(Modifier.height(12.dp))
+                                TickProgress(p)
+                                Spacer(Modifier.height(8.dp))
+                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Controls(p, media, big = false) }
+                            }
                         }
-                        MediaState.Idle -> {
-                            Artwork(null, 72.dp)
-                            Spacer(Modifier.height(12.dp))
-                            Text("Nothing playing", style = AutrixType.Title, color = c.ink)
-                            Text("Start music in any app and it appears here.", style = AutrixType.BodySmall, color = c.muted)
-                            Spacer(Modifier.weight(1f))
-                            AutrixButton("Open apps", onClick = onOpenApps, primary = false, icon = AutrixIcons.Apps)
-                        }
+                    }
+                    MediaState.NoAccess -> Column(Modifier.fillMaxSize()) {
+                        PanelHeader("AUTRIX MEDIA")
+                        Spacer(Modifier.weight(1f))
+                        AccessExplainer(compact = short)
+                    }
+                    MediaState.Idle -> Column(Modifier.fillMaxSize()) {
+                        PanelHeader("AUTRIX MEDIA")
+                        Spacer(Modifier.height(14.dp))
+                        if (!short && !wide) ArtCard(null, Modifier.fillMaxWidth().weight(1f)) else Spacer(Modifier.weight(1f))
+                        Spacer(Modifier.height(14.dp))
+                        Text("Nothing playing", style = AutrixType.Title, color = c.ink)
+                        Text("Start music in any app and it appears here.", style = AutrixType.BodySmall, color = c.muted)
+                        Spacer(Modifier.height(12.dp))
+                        AutrixButton("Open apps", onClick = onOpenApps, primary = false, icon = AutrixIcons.Apps)
                     }
                 }
             }

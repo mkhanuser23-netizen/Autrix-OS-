@@ -17,6 +17,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var weather: com.autrix.weather.WeatherRepository
     @Inject lateinit var connect: com.autrix.connect.ConnectRepository
     @Inject lateinit var vehicle: com.autrix.obd.VehicleDataRepository
+    @Inject lateinit var motion: com.autrix.motion.MotionRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,7 +27,13 @@ class MainActivity : ComponentActivity() {
                 com.autrix.weather.LocalWeather provides weather,
                 com.autrix.connect.LocalConnect provides connect,
                 com.autrix.obd.LocalVehicle provides vehicle,
+                com.autrix.motion.LocalMotion provides motion,
             ) { AutrixRoot() } }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        motion.stop() // no GPS while another app is in front
     }
 
     override fun onResume() {
@@ -35,5 +42,6 @@ class MainActivity : ComponentActivity() {
         media.refresh()
         connect.start()
         weather.refreshIfStale()
+        motion.start()
     }
 }

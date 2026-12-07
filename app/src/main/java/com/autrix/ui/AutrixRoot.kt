@@ -1,5 +1,27 @@
 package com.autrix.ui
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
+import com.autrix.core.design.rememberPressScale
+import com.autrix.core.model.Reading
+import com.autrix.motion.LocalMotion
+import kotlin.math.roundToInt
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -26,6 +48,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
@@ -118,6 +141,7 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
                         onToggleTheme = { vm.toggleTheme(night) },
                         onToggleDriving = vm::toggleDrivingMode,
                         onOpenConnect = { nav.openKey(AutrixModule.CONNECT.name) },
+                        showTape = landscape && !compact,
                     )
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         SharedTransitionLayout(Modifier.fillMaxSize()) {
@@ -191,16 +215,17 @@ private fun NavHostController.openKey(key: String) {
 }
 
 @Composable
-private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
+private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, showTape: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
     val c = AutrixTheme.colors
     val now by rememberNow()
     val timeFormat = rememberTimeFormatter()
+    val motion by LocalMotion.current.state.collectAsStateWithLifecycle()
     Row(
-        Modifier.fillMaxWidth().height(if (compact) 60.dp else 80.dp).padding(horizontal = 24.dp),
+        Modifier.fillMaxWidth().height(if (compact) 64.dp else 80.dp).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(Modifier.weight(1f)) {
+        Column {
             Text(
                 buildAnnotatedString {
                     append("AUTRI")
@@ -211,7 +236,10 @@ private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, onT
             )
             if (!compact) Text("Automotive Intelligence System", style = AutrixType.Caption, color = c.muted)
         }
-        com.autrix.feature.connect.ConnectChip(compact = compact, onClick = onOpenConnect)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            if (showTape) HeadingTape((motion.headingDeg as? Reading.Live)?.value, Modifier.width(360.dp).height(52.dp))
+        }
+        com.autrix.feature.connect.StatusIcons(gpsFix = motion.gpsFix, onClick = onOpenConnect)
         StatusChip(
             text = if (driving) "Driving" else "Parked",
             icon = if (driving) AutrixIcons.Steering else AutrixIcons.Parked,
@@ -222,13 +250,62 @@ private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, onT
             Text(now.format(timeFormat), style = AutrixType.Clock, color = c.ink)
             if (!compact) Text(now.format(DateFormatter), style = AutrixType.Caption, color = c.muted)
         }
-        StatusChip(
-            text = if (night) "Night" else "Day",
-            icon = if (night) AutrixIcons.Moon else AutrixIcons.Sun,
-            color = c.accent,
-            onClick = onToggleTheme,
-        )
-        Spacer(Modifier.size(0.dp))
+        val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val scale = rememberPressScale(interaction, 0.92f)
+        Box(
+            Modifier
+                .graphicsLayer { scaleX = scale; scaleY = scale }
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(c.panelStrong)
+                .border(1.dp, c.line, CircleShape)
+                .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = if (night) "Switch to Day flight" else "Switch to Night flight", onClick = onToggleTheme)
+                .semantics { contentDescription = if (night) "Night flight theme" else "Day flight theme" },
+            contentAlignment = Alignment.Center,
+        ) {
+            AutrixIcon(if (night) AutrixIcons.Moon else AutrixIcons.Sun, null, c.accent, size = 22.dp)
+        }
+    }
+}
+
+/** Compass tape like an aircraft heading indicator. Real GPS heading only; dimmed with "---" when unknown. */
+@Composable
+private fun HeadingTape(heading: Double?, modifier: Modifier) {
+    val c = AutrixTheme.colors
+    val measurer = rememberTextMeasurer()
+    val labelStyle = AutrixType.Readout.copy(fontSize = 12.sp, letterSpacing = 0.sp, color = c.muted)
+    val h = heading ?: 0.0
+    Box(modifier.alpha(if (heading == null) 0.45f else 1f)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val span = 120.0 // degrees visible across the tape
+            val pxPerDeg = size.width / span
+            val first = (Math.floor((h - span / 2) / 5) * 5).toInt()
+            for (d in first..(first + span.toInt() + 5) step 5) {
+                val x = (size.width / 2 + (d - h) * pxPerDeg).toFloat()
+                if (x < 0 || x > size.width) continue
+                val major = d % 30 == 0
+                drawLine(c.muted, Offset(x, 0f), Offset(x, if (major) 14.dp.toPx() else 7.dp.toPx()), 1.2.dp.toPx())
+                if (major) {
+                    val norm = ((d % 360) + 360) % 360
+                    val label = when (norm) { 0 -> "N"; 90 -> "E"; 180 -> "S"; 270 -> "W"; else -> "%03d".format(norm) }
+                    val m = measurer.measure(label, labelStyle)
+                    drawText(m, topLeft = Offset(x - m.size.width / 2f, 20.dp.toPx()))
+                }
+            }
+        }
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = (-2).dp)
+                .width(64.dp)
+                .height(26.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(c.bgTop)
+                .border(1.dp, c.accent, RoundedCornerShape(8.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(heading?.let { "%03d°".format(it.roundToInt() % 360) } ?: "---", style = AutrixType.Readout.copy(letterSpacing = 0.sp), color = c.accent)
+        }
     }
 }
 

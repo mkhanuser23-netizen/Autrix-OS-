@@ -2,6 +2,8 @@ package com.autrix.core.design
 
 /** Stroke icon paths on a 24x24 grid, drawn by [AutrixIcon]. No icon library needed. */
 object AutrixIcons {
+    const val Gps = "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"
+
     const val Wifi = "M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"
     const val Bluetooth = "M7 7l10 10-5 5V2l5 5L7 17"
     const val Offline = "M2 9a15 15 0 0 1 20 0M9 16a5 5 0 0 1 6 0M3 3l18 18"

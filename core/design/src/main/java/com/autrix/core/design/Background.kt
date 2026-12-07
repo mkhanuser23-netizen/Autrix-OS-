@@ -34,5 +34,11 @@ fun CockpitBackground(modifier: Modifier = Modifier) {
                 radius = size.width * 0.62f,
             ),
         )
+        // Horizon line, brightest in the middle like a sunrise over the instrument panel.
+        val y = size.height * 0.85f
+        drawLine(
+            Brush.horizontalGradient(listOf(Color.Transparent, c.accent.copy(alpha = if (c.isNight) 0.35f else 0.25f), Color.Transparent)),
+            Offset(0f, y), Offset(size.width, y), strokeWidth = density,
+        )
     }
 }

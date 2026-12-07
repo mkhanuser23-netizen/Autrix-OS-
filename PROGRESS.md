@@ -14,9 +14,9 @@ Percentages are **checklist-based**: finished items ÷ all items in that phase. 
 - [x] Unit tests pass (13)
 - [x] Owner approves mockup v2 visual design
 
-## Phase 2 — Cockpit (7/9)
-- [ ] Landscape dashboard in the approved v2 design
-- [ ] Portrait dashboard in the approved v2 design
+## Phase 2 — Cockpit (9/9)
+- [x] Landscape dashboard in the approved v2 design (glass panels, speed dial, GPS heading tape, live OSM preview, horizon glow)
+- [x] Portrait dashboard in the approved v2 design
 - [x] Dock with gliding highlight
 - [x] Night flight / Day flight / Automatic themes with crossfade
 - [x] Settings persistence (theme, motion, driving mode, home panels)

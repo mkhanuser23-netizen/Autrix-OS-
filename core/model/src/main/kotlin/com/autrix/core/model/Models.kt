@@ -26,7 +26,7 @@ enum class DashboardWidget(val title: String) {
     VEHICLE("Vehicle");
 
     companion object {
-        val Default: List<DashboardWidget> = listOf(NAVIGATION, INSTRUMENT, MEDIA)
+        val Default: List<DashboardWidget> = listOf(NAVIGATION, INSTRUMENT, WEATHER, MEDIA)
     }
 }
 

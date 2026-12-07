@@ -1,28 +1,35 @@
 package com.autrix.feature.home
 
+import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,38 +38,52 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.autrix.core.design.AutrixButton
-import com.autrix.core.design.AutrixIcon
 import com.autrix.core.design.AutrixIcons
 import com.autrix.core.design.AutrixMotion
+import com.autrix.core.design.AutrixPalette
 import com.autrix.core.design.AutrixTheme
 import com.autrix.core.design.AutrixType
 import com.autrix.core.design.GlassPanel
-import com.autrix.core.design.InfoRow
 import com.autrix.core.design.LocalReduceMotion
-import com.autrix.core.design.PanelHeader
 import com.autrix.core.model.AutrixModule
 import com.autrix.core.model.DashboardWidget
-import com.autrix.core.model.DrivingMode
+import com.autrix.core.model.ObdPid
+import com.autrix.core.model.Reading
 import com.autrix.core.model.UserPreferences
-import com.autrix.ui.DateFormatter
+import com.autrix.feature.media.HomeMediaPanel
+import com.autrix.feature.nav.OsmMapIfLive
+import com.autrix.feature.vehicle.HomeVehiclePanel
+import com.autrix.feature.weather.HomeWeatherPanel
+import com.autrix.feature.weather.WeatherCard
+import com.autrix.motion.LocalMotion
+import com.autrix.motion.compassPoint
+import com.autrix.obd.LocalVehicle
 import com.autrix.ui.PanelTransitionScope
 import com.autrix.ui.panelKey
-import com.autrix.ui.rememberNow
-import com.autrix.ui.rememberTimeFormatter
 import com.autrix.ui.sharedPanel
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
+
+/** Highest speed on the dial, km/h. */
+private const val DIAL_MAX = 200f
 
 @Composable
 fun HomeScreen(
@@ -84,136 +105,279 @@ fun HomeScreen(
         },
         label = "orientation",
     ) { isLandscape ->
-        val panel: @Composable (DashboardWidget, Modifier) -> Unit = { w, m ->
-            WidgetPanel(w, preferences, m, panelScope, onOpenModule, onOpenApps)
-        }
-        if (isLandscape) {
-            Row(
-                Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                widgets.forEach { w ->
-                    panel(w, Modifier.weight(if (w == DashboardWidget.NAVIGATION) 1.45f else 1f).fillMaxHeight())
-                }
-            }
-        } else {
-            val first = widgets.first()
-            val rest = widgets.drop(1)
-            Column(
-                Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                panel(first, Modifier.fillMaxWidth().weight(1.3f))
-                rest.chunked(2).forEach { pair ->
-                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        pair.forEach { w -> panel(w, Modifier.weight(1f).fillMaxHeight()) }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-        }
+        if (isLandscape) LandscapeCockpit(widgets, preferences, panelScope, onOpenModule, onOpenApps)
+        else PortraitCockpit(widgets, preferences, panelScope, onOpenModule, onOpenApps)
     }
 }
 
 @Composable
-private fun WidgetPanel(
-    widget: DashboardWidget,
+private fun LandscapeCockpit(
+    widgets: List<DashboardWidget>,
     preferences: UserPreferences,
-    modifier: Modifier,
     panelScope: PanelTransitionScope?,
     onOpenModule: (AutrixModule) -> Unit,
     onOpenApps: () -> Unit,
 ) {
-    when (widget) {
-        DashboardWidget.NAVIGATION -> NavigationPanel(modifier.sharedPanel(panelKey(AutrixModule.NAV.name), panelScope)) { onOpenModule(AutrixModule.NAV) }
-        DashboardWidget.INSTRUMENT -> InstrumentPanel(preferences.drivingMode, modifier)
-        DashboardWidget.MEDIA -> com.autrix.feature.media.HomeMediaPanel(modifier.sharedPanel(panelKey(AutrixModule.MEDIA.name), panelScope), onOpen = { onOpenModule(AutrixModule.MEDIA) }, onOpenApps = onOpenApps)
-        DashboardWidget.WEATHER -> com.autrix.feature.weather.HomeWeatherPanel(modifier.sharedPanel(panelKey(AutrixModule.WEATHER.name), panelScope)) { onOpenModule(AutrixModule.WEATHER) }
-        DashboardWidget.VEHICLE -> com.autrix.feature.vehicle.HomeVehiclePanel(preferences.drivingMode, modifier.sharedPanel(panelKey(AutrixModule.VEHICLE.name), panelScope)) { onOpenModule(AutrixModule.VEHICLE) }
-    }
-}
-
-/** Navigation-display style range rings: a decorative aviation motif, not map data. */
-@Composable
-private fun RangeRings(modifier: Modifier) {
-    val c = AutrixTheme.colors
-    Canvas(modifier) {
-        val center = Offset(size.width * 0.5f, size.height * 1.02f)
-        val maxR = minOf(size.width * 0.8f, size.height * 0.6f)
-        for (i in 1..4) drawCircle(c.line, radius = maxR * i / 4f, center = center, style = Stroke(1.2f))
-        for (deg in -80..80 step 10) {
-            val a = Math.toRadians(deg.toDouble() - 90.0)
-            val r1 = maxR * if (deg % 30 == 0) 0.93f else 0.96f
-            drawLine(c.muted.copy(alpha = 0.5f), Offset(center.x + r1 * cos(a).toFloat(), center.y + r1 * sin(a).toFloat()), Offset(center.x + maxR * cos(a).toFloat(), center.y + maxR * sin(a).toFloat()), 1.2f)
+    // Weather sits under the speed dial when both are shown, as in the approved v2 design.
+    val weatherUnderDial = DashboardWidget.INSTRUMENT in widgets && DashboardWidget.WEATHER in widgets
+    val columns = widgets.filterNot { it == DashboardWidget.WEATHER && weatherUnderDial }
+    Row(
+        Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        columns.forEach { w ->
+            val m = Modifier.weight(
+                when (w) {
+                    DashboardWidget.NAVIGATION -> 1.45f
+                    DashboardWidget.MEDIA -> 1.05f
+                    DashboardWidget.INSTRUMENT -> 0.95f
+                    else -> 0.9f
+                },
+            ).fillMaxHeight()
+            Widget(w, m, preferences, panelScope, onOpenModule, onOpenApps, weatherUnderDial, wide = false)
         }
     }
 }
 
 @Composable
-private fun NavigationPanel(modifier: Modifier, onOpen: () -> Unit) {
+private fun PortraitCockpit(
+    widgets: List<DashboardWidget>,
+    preferences: UserPreferences,
+    panelScope: PanelTransitionScope?,
+    onOpenModule: (AutrixModule) -> Unit,
+    onOpenApps: () -> Unit,
+) {
+    val w: (DashboardWidget) -> Boolean = { it in widgets }
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        if (w(DashboardWidget.NAVIGATION)) {
+            Widget(DashboardWidget.NAVIGATION, Modifier.fillMaxWidth().weight(1.25f), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
+        }
+        if (w(DashboardWidget.INSTRUMENT) || w(DashboardWidget.WEATHER)) {
+            Row(Modifier.fillMaxWidth().weight(0.8f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                if (w(DashboardWidget.INSTRUMENT)) Widget(DashboardWidget.INSTRUMENT, Modifier.weight(1f).fillMaxHeight(), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
+                if (w(DashboardWidget.WEATHER)) Widget(DashboardWidget.WEATHER, Modifier.weight(1f).fillMaxHeight(), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
+            }
+        }
+        if (w(DashboardWidget.MEDIA)) {
+            Widget(DashboardWidget.MEDIA, Modifier.fillMaxWidth().weight(0.62f), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
+        }
+        if (w(DashboardWidget.VEHICLE)) {
+            Widget(DashboardWidget.VEHICLE, Modifier.fillMaxWidth().weight(0.6f), preferences, panelScope, onOpenModule, onOpenApps, false, wide = true)
+        }
+    }
+}
+
+@Composable
+private fun Widget(
+    w: DashboardWidget,
+    modifier: Modifier,
+    preferences: UserPreferences,
+    panelScope: PanelTransitionScope?,
+    onOpenModule: (AutrixModule) -> Unit,
+    onOpenApps: () -> Unit,
+    weatherUnderDial: Boolean,
+    wide: Boolean,
+) {
+    when (w) {
+        DashboardWidget.NAVIGATION -> NavPanel(modifier.sharedPanel(panelKey(AutrixModule.NAV.name), panelScope)) { onOpenModule(AutrixModule.NAV) }
+        DashboardWidget.INSTRUMENT -> InstrumentPanel(
+            modifier,
+            withWeather = weatherUnderDial,
+            onOpenVehicle = { onOpenModule(AutrixModule.VEHICLE) },
+            onOpenWeather = { onOpenModule(AutrixModule.WEATHER) },
+        )
+        DashboardWidget.MEDIA -> HomeMediaPanel(modifier.sharedPanel(panelKey(AutrixModule.MEDIA.name), panelScope), onOpen = { onOpenModule(AutrixModule.MEDIA) }, onOpenApps = onOpenApps, wide = wide)
+        DashboardWidget.WEATHER -> HomeWeatherPanel(modifier.sharedPanel(panelKey(AutrixModule.WEATHER.name), panelScope)) { onOpenModule(AutrixModule.WEATHER) }
+        DashboardWidget.VEHICLE -> HomeVehiclePanel(preferences.drivingMode, modifier.sharedPanel(panelKey(AutrixModule.VEHICLE.name), panelScope)) { onOpenModule(AutrixModule.VEHICLE) }
+    }
+}
+
+private fun Context.locationAllowed() =
+    ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+/** Live OpenStreetMap preview. The map is always north-up, so the north indicator is true by construction. */
+@Composable
+private fun NavPanel(modifier: Modifier, onOpen: () -> Unit) {
     val c = AutrixTheme.colors
     val context = LocalContext.current
-    var message by remember { mutableStateOf<String?>(null) }
-    GlassPanel(modifier, onClick = onOpen, onClickLabel = "Open AUTRIX Nav") {
-        RangeRings(Modifier.fillMaxSize())
-        Column(Modifier.fillMaxSize()) {
-            PanelHeader("AUTRIX NAV", trailing = "OPENSTREETMAP")
-            Spacer(Modifier.height(16.dp))
-            Text("Where to?", style = AutrixType.Headline, color = c.ink)
-            Text("Open the live OpenStreetMap view, or send a destination to your maps app for turn-by-turn.", style = AutrixType.BodySmall, color = c.muted)
-            Spacer(Modifier.weight(1f))
-            if (message != null) Text(message!!, style = AutrixType.Caption, color = c.warning, modifier = Modifier.padding(bottom = 8.dp))
-            AutrixButton(
-                text = "Open maps app",
-                icon = AutrixIcons.Nav,
-                onClick = {
-                    message = try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        null
-                    } catch (e: ActivityNotFoundException) {
-                        "No maps app is installed on this head unit."
-                    }
-                },
-            )
+    val shape = RoundedCornerShape(22.dp)
+    var mapsError by remember { mutableStateOf<String?>(null) }
+    Box(
+        modifier
+            .clip(shape)
+            .background(Brush.verticalGradient(if (c.isNight) listOf(Color(0xFF0A1B2D), Color(0xFF08182A)) else listOf(Color(0xFFEEF6FC), Color(0xFFE4F0F9))))
+            .border(1.dp, c.line, shape),
+    ) {
+        MapGrid(Modifier.fillMaxSize())
+        OsmMapIfLive(showMyLocation = context.locationAllowed(), night = c.isNight, modifier = Modifier.fillMaxSize())
+        // The preview is not interactive: a tap anywhere opens AUTRIX NAV.
+        Box(Modifier.fillMaxSize().clickable(role = Role.Button, onClickLabel = "Open AUTRIX Nav", onClick = onOpen))
+        Column(
+            Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp)
+                .padding(end = 100.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(c.panelStrong)
+                .border(1.dp, c.line, RoundedCornerShape(16.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text("AUTRIX NAV", style = AutrixType.Label, color = c.muted)
+            Text("Where to?", style = AutrixType.Title, color = c.ink)
+            Text("Search OpenStreetMap or pick a saved place", style = AutrixType.Caption, color = c.muted)
         }
-    }
-}
-
-/** Live clock instrument: the ring sweeps the seconds of the current minute. */
-@Composable
-private fun InstrumentPanel(drivingMode: DrivingMode, modifier: Modifier) {
-    val c = AutrixTheme.colors
-    val now by rememberNow()
-    val timeFormat = rememberTimeFormatter()
-    GlassPanel(modifier) {
-        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            PanelHeader("INSTRUMENT", trailing = if (drivingMode == DrivingMode.DRIVING) "DRIVING" else "PARKED")
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                val dial = minOf(maxWidth, maxHeight * 0.95f)
-                Canvas(Modifier.size(dial)) {
-                    val r = size.minDimension / 2f
-                    val center = Offset(size.width / 2f, size.height / 2f)
-                    for (i in 0 until 60) {
-                        val a = Math.toRadians(i * 6.0 - 90.0)
-                        val inner = r * if (i % 5 == 0) 0.86f else 0.91f
-                        drawLine(c.muted.copy(alpha = if (i % 5 == 0) 0.9f else 0.45f), Offset(center.x + inner * cos(a).toFloat(), center.y + inner * sin(a).toFloat()), Offset(center.x + r * 0.97f * cos(a).toFloat(), center.y + r * 0.97f * sin(a).toFloat()), if (i % 5 == 0) 2.5f else 1.4f, StrokeCap.Round)
+        NorthIndicator(Modifier.align(Alignment.TopEnd).padding(16.dp).size(84.dp))
+        Column(Modifier.align(Alignment.BottomStart).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (mapsError != null) Text(mapsError!!, style = AutrixType.Caption, color = c.warning)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AutrixButton("Go", onClick = onOpen, icon = AutrixIcons.Nav)
+                AutrixButton("Maps app", onClick = {
+                    mapsError = try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); null
+                    } catch (e: ActivityNotFoundException) {
+                        "No maps app installed."
                     }
-                    val arcR = r * 0.78f
-                    val topLeft = Offset(center.x - arcR, center.y - arcR)
-                    drawArc(c.track, -90f, 360f, false, topLeft, Size(arcR * 2, arcR * 2), style = Stroke(10f, cap = StrokeCap.Round))
-                    drawArc(
-                        Brush.sweepGradient(listOf(c.primaryButton, c.accent, c.primaryButton), center),
-                        -90f, (now.second / 60f) * 360f + 1f, false, topLeft, Size(arcR * 2, arcR * 2),
-                        style = Stroke(10f, cap = StrokeCap.Round),
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val clockSize = (dial.value * 0.2f).coerceIn(24f, 56f)
-                    Text(now.format(timeFormat), style = AutrixType.Display.copy(fontSize = clockSize.sp, lineHeight = (clockSize * 1.1f).sp), color = c.ink)
-                    if (dial > 150.dp) Text(now.format(DateFormatter), style = AutrixType.BodySmall, color = c.muted)
-                }
+                }, primary = false)
             }
         }
     }
 }
 
+/** Faint navigation grid, visible while tiles load and in JVM screenshots. */
+@Composable
+private fun MapGrid(modifier: Modifier) {
+    val c = AutrixTheme.colors
+    Canvas(modifier) {
+        val step = 48.dp.toPx()
+        var x = 0f
+        while (x < size.width) { drawLine(c.line, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
+        var y = 0f
+        while (y < size.height) { drawLine(c.line, Offset(0f, y), Offset(size.width, y), 1f); y += step }
+    }
+}
+
+@Composable
+private fun NorthIndicator(modifier: Modifier) {
+    val c = AutrixTheme.colors
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val r = size.minDimension / 2
+            val center = Offset(size.width / 2, size.height / 2)
+            drawCircle(c.bgTop.copy(alpha = 0.85f), r)
+            drawCircle(c.line, r, style = Stroke(1.dp.toPx()))
+            for (i in 0 until 36) {
+                val a = Math.toRadians(i * 10.0 - 90)
+                val len = if (i % 9 == 0) 8.dp.toPx() else 4.dp.toPx()
+                val o = r - 3.dp.toPx()
+                drawLine(
+                    c.muted, Offset(center.x + (o * cos(a)).toFloat(), center.y + (o * sin(a)).toFloat()),
+                    Offset(center.x + ((o - len) * cos(a)).toFloat(), center.y + ((o - len) * sin(a)).toFloat()), 1.2.dp.toPx(),
+                )
+            }
+            val needle = Path().apply {
+                moveTo(center.x, center.y - r * 0.62f)
+                lineTo(center.x + r * 0.12f, center.y)
+                lineTo(center.x, center.y - r * 0.12f)
+                lineTo(center.x - r * 0.12f, center.y)
+                close()
+            }
+            drawPath(needle, c.accent)
+        }
+        Text("N", style = AutrixType.Readout.copy(fontSize = 13.sp, letterSpacing = 0.sp), color = c.ink, modifier = Modifier.padding(top = 30.dp))
+    }
+}
+
+private data class SpeedSource(val kmh: Double?, val label: String, val demo: Boolean)
+
+/** Speed dial: the car's own speed when OBD is live, otherwise GPS speed. Shows "—" when neither is known. */
+@Composable
+private fun InstrumentPanel(modifier: Modifier, withWeather: Boolean, onOpenVehicle: () -> Unit, onOpenWeather: () -> Unit) {
+    val c = AutrixTheme.colors
+    val motion by LocalMotion.current.state.collectAsStateWithLifecycle()
+    val vehicle by LocalVehicle.current.state.collectAsStateWithLifecycle()
+    val car = vehicle.snapshot.values[ObdPid.SPEED]
+    val gps = motion.speedKmh
+    val src = when {
+        car is Reading.Live -> SpeedSource(car.value, "km/h · from car", false)
+        gps is Reading.Live -> SpeedSource(gps.value, "km/h · GPS speed", false)
+        car is Reading.Demo -> SpeedSource(car.value, "km/h · DEMO DATA", true)
+        !motion.locationAllowed -> SpeedSource(null, "Needs location access", false)
+        else -> SpeedSource(null, "Waiting for GPS", false)
+    }
+    val heading = (motion.headingDeg as? Reading.Live)?.value
+    val reduce = LocalReduceMotion.current
+    val fraction by animateFloatAsState(
+        ((src.kmh ?: 0.0).toFloat() / DIAL_MAX).coerceIn(0f, 1f),
+        if (reduce) snap() else AutrixMotion.glide(AutrixMotion.EMPHASIS),
+        label = "speed",
+    )
+    GlassPanel(modifier, contentPadding = 16.dp) {
+        Column(Modifier.fillMaxSize()) {
+            BoxWithConstraints(
+                Modifier.weight(1f).fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Open AUTRIX Vehicle", onClick = onOpenVehicle),
+                contentAlignment = Alignment.Center,
+            ) {
+                val dial = minOf(maxWidth, maxHeight)
+                SpeedDial(fraction, Modifier.size(dial))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        src.kmh?.roundToInt()?.toString() ?: "—",
+                        style = AutrixType.Display.copy(fontSize = (dial.value * 0.26f).coerceIn(36f, 88f).sp, lineHeight = (dial.value * 0.28f).coerceIn(40f, 92f).sp),
+                        color = if (src.kmh == null) c.muted else c.ink,
+                    )
+                    Text(src.label, style = AutrixType.Caption, color = if (src.demo) c.warning else c.muted, textAlign = TextAlign.Center)
+                    if (dial > 190.dp) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            heading?.let { "HDG %03d° %s".format(it.roundToInt() % 360, compassPoint(it)) } ?: "HDG ---",
+                            style = AutrixType.Readout, color = if (heading == null) c.muted else c.accent,
+                        )
+                    }
+                }
+            }
+            if (withWeather) {
+                Spacer(Modifier.height(12.dp))
+                WeatherCard(Modifier.fillMaxWidth().height(116.dp), onOpenWeather)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpeedDial(fraction: Float, modifier: Modifier) {
+    val c = AutrixTheme.colors
+    Canvas(modifier) {
+        val r = size.minDimension / 2
+        val center = Offset(size.width / 2, size.height / 2)
+        drawCircle(c.line, r - 1.dp.toPx(), center, style = Stroke(1.dp.toPx()))
+        // Ticks every 10 km/h across a 270° sweep, longer every 20.
+        val start = 135f
+        for (i in 0..20) {
+            val a = Math.toRadians((start + 270f * i / 20f).toDouble())
+            val outer = r - 8.dp.toPx()
+            val len = if (i % 2 == 0) 10.dp.toPx() else 5.dp.toPx()
+            drawLine(
+                c.muted, Offset(center.x + (outer * cos(a)).toFloat(), center.y + (outer * sin(a)).toFloat()),
+                Offset(center.x + ((outer - len) * cos(a)).toFloat(), center.y + ((outer - len) * sin(a)).toFloat()),
+                1.5.dp.toPx(), cap = StrokeCap.Round,
+            )
+        }
+        val ar = r * 0.78f
+        val topLeft = Offset(center.x - ar, center.y - ar)
+        val arcSize = Size(ar * 2, ar * 2)
+        val w = (r * 0.065f).coerceIn(6.dp.toPx(), 12.dp.toPx())
+        drawArc(c.track, start, 270f, false, topLeft, arcSize, style = Stroke(w, cap = StrokeCap.Round))
+        if (fraction > 0.001f) {
+            rotate(0f) {
+                drawArc(
+                    Brush.linearGradient(listOf(AutrixPalette.AviationBlue, c.accent), start = Offset(topLeft.x, topLeft.y + arcSize.height), end = Offset(topLeft.x + arcSize.width, topLeft.y)),
+                    start, 270f * fraction, false, topLeft, arcSize, style = Stroke(w, cap = StrokeCap.Round),
+                )
+            }
+        }
+    }
+}
