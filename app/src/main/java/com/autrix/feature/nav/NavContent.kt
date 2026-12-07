@@ -108,7 +108,9 @@ fun NavContent(driving: Boolean, vm: NavViewModel = hiltViewModel()) {
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth > 760.dp
+        // Side by side on wide screens and on short landscape ones, where stacking would crush the map.
+        val wide = maxWidth > 760.dp || maxWidth > maxHeight * 1.6f
+        val shortMap = maxHeight < 300.dp
         val map: @Composable (Modifier) -> Unit = { m ->
             Box(m.clip(RoundedCornerShape(18.dp)).border(1.dp, c.line, RoundedCornerShape(18.dp))) {
                 OsmMap(showMyLocation = granted, night = c.isNight, recenterRequest = recenter, focus = focus, modifier = Modifier.fillMaxSize())
@@ -116,6 +118,7 @@ fun NavContent(driving: Boolean, vm: NavViewModel = hiltViewModel()) {
                     AutrixButton("Center on me", onClick = { recenter++ }, primary = false, icon = AutrixIcons.Nav, modifier = Modifier.align(Alignment.BottomStart).padding(12.dp))
                 } else {
                     PermissionCard(
+                        compact = shortMap,
                         permanentlyDenied = denied && context.findActivity()?.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) == false,
                         onAllow = { launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) },
                         onOpenSettings = {
@@ -164,8 +167,27 @@ fun NavContent(driving: Boolean, vm: NavViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun PermissionCard(permanentlyDenied: Boolean, onAllow: () -> Unit, onOpenSettings: () -> Unit, modifier: Modifier) {
+private fun PermissionCard(permanentlyDenied: Boolean, onAllow: () -> Unit, onOpenSettings: () -> Unit, modifier: Modifier, compact: Boolean = false) {
     val c = AutrixTheme.colors
+    val note = if (permanentlyDenied) "Location is turned off for AUTRIX. You can allow it in app settings."
+    else "AUTRIX uses location only to show where you are on the map. It is not stored or shared."
+    if (compact) {
+        // Short screens: note and button side by side so both stay fully visible.
+        Row(
+            modifier
+                .clip(RoundedCornerShape(16.dp))
+                .background(c.panelStrong)
+                .border(1.dp, c.line, RoundedCornerShape(16.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(note, style = AutrixType.Caption, color = c.muted, modifier = Modifier.weight(1f))
+            if (permanentlyDenied) AutrixButton("Settings", onClick = onOpenSettings, primary = false)
+            else AutrixButton("Allow", onClick = onAllow)
+        }
+        return
+    }
     Column(
         modifier
             .clip(RoundedCornerShape(16.dp))

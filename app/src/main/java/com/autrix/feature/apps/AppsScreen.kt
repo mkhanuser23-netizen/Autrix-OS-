@@ -83,15 +83,16 @@ fun AppsScreen(onBack: () -> Unit) {
     }
     var error by remember { mutableStateOf<String?>(null) }
 
-    Box(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp)) {
-        GlassPanel(Modifier.fillMaxSize()) {
+    val short = com.autrix.core.design.LocalShortScreen.current
+    Box(Modifier.fillMaxSize().padding(horizontal = if (short) 16.dp else 24.dp, vertical = if (short) 4.dp else 8.dp)) {
+        GlassPanel(Modifier.fillMaxSize(), contentPadding = if (short) 12.dp else 20.dp) {
             Column(Modifier.fillMaxSize()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     AutrixButton("Home", onClick = onBack, primary = false, icon = AutrixIcons.Back)
                     Text("ALL APPS", style = AutrixType.Label.copy(fontSize = AutrixType.Title.fontSize), color = c.ink)
                 }
                 if (error != null) Text(error!!, style = AutrixType.Caption, color = c.warning, modifier = Modifier.padding(top = 8.dp))
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(if (short) 8.dp else 16.dp))
                 when (val list = apps) {
                     null -> Text("Loading apps…", style = AutrixType.Body, color = c.muted)
                     emptyList<LaunchableApp>() -> Text("No other apps found on this head unit.", style = AutrixType.Body, color = c.muted)

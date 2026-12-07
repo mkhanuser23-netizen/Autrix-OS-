@@ -64,6 +64,24 @@ class AllScreensAccessibilityTest {
         return small + unlabeled
     }
 
+    // A 1280x720 head unit at double density, minus Android's navigation bar.
+    @Test @Config(qualifiers = "w640dp-h312dp-land-xhdpi")
+    fun shortHeadUnitScreensPassAndAreSaved() {
+        val repo = FakePreferencesRepository().apply { state.value = UserPreferences(drivingMode = DrivingMode.PARKED) }
+        val vm = RootViewModel(repo)
+        compose.setContent { CompositionLocalProvider(LocalLiveMap provides false) { AutrixRoot(vm = vm) } }
+        settle()
+        save("short-home")
+        val found = problems("Home").toMutableList()
+        for (screen in listOf("Nav", "Media", "Vehicle", "Assistant", "Weather", "Apps", "Systems")) {
+            compose.onAllNodes(androidx.compose.ui.test.hasText(screen) or androidx.compose.ui.test.hasContentDescription(screen)).onFirst().performClick()
+            settle()
+            found += problems(screen)
+            save("short-${screen.lowercase()}")
+        }
+        assertTrue("Accessibility problems:\n${found.joinToString("\n")}", found.isEmpty())
+    }
+
     @Test fun everyModuleScreenPassesTouchTargetAndLabelChecks() {
         val repo = FakePreferencesRepository().apply { state.value = UserPreferences(drivingMode = DrivingMode.PARKED) }
         val vm = RootViewModel(repo)

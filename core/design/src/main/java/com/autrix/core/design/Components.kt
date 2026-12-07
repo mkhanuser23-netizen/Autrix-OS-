@@ -233,7 +233,7 @@ data class DockItem(val key: String, val label: String, val icon: String)
 
 /** Floating dock. The highlight glides to the selected item; hidden when none matches. */
 @Composable
-fun AutrixDock(items: List<DockItem>, selectedIndex: Int, onSelect: (DockItem) -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
+fun AutrixDock(items: List<DockItem>, selectedIndex: Int, onSelect: (DockItem) -> Unit, modifier: Modifier = Modifier, compact: Boolean = false, iconsOnly: Boolean = false) {
     val c = AutrixTheme.colors
     val shape = RoundedCornerShape(28.dp)
     BoxWithConstraints(
@@ -247,7 +247,7 @@ fun AutrixDock(items: List<DockItem>, selectedIndex: Int, onSelect: (DockItem) -
         // such as split screen, the dock scrolls sideways instead.
         val fits = maxWidth / items.size >= 52.dp
         val itemW = if (fits) maxWidth / items.size else 52.dp
-        val showLabels = !compact || itemW > 72.dp
+        val showLabels = !iconsOnly && (!compact || itemW > 72.dp)
         Box(
             Modifier
                 .then(if (fits) Modifier else Modifier.horizontalScroll(rememberScrollState()))

@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -135,10 +136,14 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
             BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                 val landscape = maxWidth > maxHeight
                 val compact = maxHeight < 560.dp || maxWidth < 600.dp
-                val narrow = maxWidth < 480.dp
+                val short = maxHeight < 420.dp
+                val narrow = maxWidth < 480.dp || short
+                HideStatusBar(short)
                 val dockItems = if (landscape) LandscapeDock else PortraitDock
+                CompositionLocalProvider(com.autrix.core.design.LocalShortScreen provides short) {
                 Column(Modifier.fillMaxSize()) {
                     TopStatusBar(
+                        short = short,
                         night = night,
                         driving = prefs.drivingMode == DrivingMode.DRIVING,
                         compact = compact,
@@ -192,13 +197,15 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
                             selectedIndex = dockItems.indexOfFirst { it.key == selectedKey },
                             onSelect = { nav.openKey(it.key) },
                             compact = compact,
+                            iconsOnly = short,
                             modifier = Modifier
                                 .widthIn(max = 960.dp)
                                 .fillMaxWidth()
-                                .padding(horizontal = 24.dp, vertical = if (compact) 6.dp else 12.dp)
-                                .height(if (compact) 64.dp else 84.dp),
+                                .padding(horizontal = if (short) 16.dp else 24.dp, vertical = if (short) 4.dp else if (compact) 6.dp else 12.dp)
+                                .height(if (short) 62.dp else if (compact) 64.dp else 84.dp),
                         )
                     }
+                }
                 }
             }
         }
@@ -220,11 +227,11 @@ private fun NavHostController.openKey(key: String) {
 }
 
 @Composable
-private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, narrow: Boolean, showTape: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
+private fun TopStatusBar(short: Boolean, night: Boolean, driving: Boolean, compact: Boolean, narrow: Boolean, showTape: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
     val c = AutrixTheme.colors
     Row(
         // Narrow screens (phones, small portrait head units) keep the clock and drop the extras.
-        Modifier.fillMaxWidth().height(if (compact) 64.dp else 80.dp).padding(horizontal = if (narrow) 16.dp else 24.dp),
+        Modifier.fillMaxWidth().height(if (short) 56.dp else if (compact) 64.dp else 80.dp).padding(horizontal = if (narrow) 16.dp else 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (narrow) 10.dp else 16.dp),
     ) {
@@ -268,6 +275,22 @@ private fun TopStatusBar(night: Boolean, driving: Boolean, compact: Boolean, nar
                 AutrixIcon(if (night) AutrixIcons.Moon else AutrixIcons.Sun, null, c.accent, size = 22.dp)
             }
         }
+    }
+}
+
+/** On short screens Android's status bar is hidden (swipe down to see it); AUTRIX shows its own clock. */
+@Composable
+private fun HideStatusBar(hide: Boolean) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(hide) {
+        val window = (view.context as? android.app.Activity)?.window
+        if (window != null) {
+            val controller = androidx.core.view.WindowCompat.getInsetsController(window, view)
+            controller.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (hide) controller.hide(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+            else controller.show(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+        }
+        onDispose { }
     }
 }
 

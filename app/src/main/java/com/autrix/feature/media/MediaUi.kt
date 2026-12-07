@@ -383,6 +383,7 @@ fun MediaContent() {
     var openFailed by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight
+        val boxHeight = maxHeight
         when (val s = state) {
             is MediaState.Active -> {
                 val p = s.nowPlaying
@@ -417,9 +418,18 @@ fun MediaContent() {
                 }
             }
             MediaState.NoAccess -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Box(Modifier.widthIn(max = 520.dp)) { AccessExplainer(compact = false) }
+                Box(Modifier.widthIn(max = 520.dp)) { AccessExplainer(compact = boxHeight < 260.dp) }
             }
-            MediaState.Idle -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            MediaState.Idle -> if (boxHeight < 260.dp) {
+                // Short screens: artwork beside the text instead of above it.
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Artwork(null, minOf(boxHeight, 96.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Nothing playing", style = AutrixType.Headline, color = c.ink)
+                        Text("Start music, a podcast or radio in any app. Track info and controls appear here.", style = AutrixType.Body, color = c.muted)
+                    }
+                }
+            } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Artwork(null, 120.dp)
                 Spacer(Modifier.height(16.dp))
                 Text("Nothing playing", style = AutrixType.Headline, color = c.ink)

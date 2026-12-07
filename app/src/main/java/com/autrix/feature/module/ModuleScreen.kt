@@ -53,9 +53,11 @@ fun ModuleScreen(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val drag = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
     val dismissPx = with(androidx.compose.ui.platform.LocalDensity.current) { 140.dp.toPx() }
-    Box(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 8.dp)) {
+    val short = com.autrix.core.design.LocalShortScreen.current
+    Box(Modifier.fillMaxSize().padding(horizontal = if (short) 16.dp else 24.dp, vertical = if (short) 4.dp else 8.dp)) {
         GlassPanel(
-            Modifier
+            contentPadding = if (short) 12.dp else 20.dp,
+            modifier = Modifier
                 .fillMaxSize()
                 .sharedPanel(panelKey(module.name), panelScope)
                 .graphicsLayer {
@@ -90,7 +92,7 @@ fun ModuleScreen(
                     AutrixIcon(AutrixIcons.forModule(module.name), null, c.accent, size = 26.dp)
                     Text(module.title, style = AutrixType.Label.copy(fontSize = AutrixType.Title.fontSize), color = c.ink)
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(if (short) 8.dp else 20.dp))
                 if (module == AutrixModule.SYSTEMS) {
                     SystemsContent(preferences, vm)
                 } else if (module == AutrixModule.INTELLIGENCE) {
