@@ -275,7 +275,11 @@ private fun HeadingTape(heading: Double?, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
     val labelStyle = AutrixType.Readout.copy(fontSize = 12.sp, letterSpacing = 0.sp, color = c.muted)
     val h = heading ?: 0.0
-    Box(modifier.alpha(if (heading == null) 0.45f else 1f)) {
+    Box(
+        modifier.alpha(if (heading == null) 0.45f else 1f).semantics {
+            contentDescription = heading?.let { "Heading ${Math.round(it) % 360} degrees" } ?: "Heading unknown"
+        },
+    ) {
         Canvas(Modifier.fillMaxSize()) {
             val span = 120.0 // degrees visible across the tape
             val pxPerDeg = size.width / span

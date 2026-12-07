@@ -49,6 +49,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -291,7 +295,7 @@ private fun NorthIndicator(modifier: Modifier) {
     }
 }
 
-private data class SpeedSource(val kmh: Double?, val label: String, val demo: Boolean)
+internal data class SpeedSource(val kmh: Double?, val label: String, val demo: Boolean)
 
 /** Speed dial: the car's own speed when OBD is live, otherwise GPS speed. Shows "—" when neither is known. */
 @Composable
@@ -318,7 +322,13 @@ private fun InstrumentPanel(modifier: Modifier, withWeather: Boolean, onOpenVehi
     GlassPanel(modifier, contentPadding = 16.dp) {
         Column(Modifier.fillMaxSize()) {
             BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Open AUTRIX Vehicle", onClick = onOpenVehicle),
+                Modifier.weight(1f).fillMaxWidth()
+                    .clickable(role = Role.Button, onClickLabel = "Open AUTRIX Vehicle", onClick = onOpenVehicle)
+                    .clearAndSetSemantics {
+                        contentDescription = speedDescription(src, heading)
+                        role = Role.Button
+                        onClick("Open AUTRIX Vehicle") { onOpenVehicle(); true }
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 val dial = minOf(maxWidth, maxHeight)
@@ -380,4 +390,12 @@ private fun SpeedDial(fraction: Float, modifier: Modifier) {
             }
         }
     }
+}
+
+/** One spoken sentence for TalkBack instead of separate digits and captions. */
+internal fun speedDescription(src: SpeedSource, heading: Double?): String {
+    val speed = src.kmh?.let { "Speed ${it.roundToInt()} kilometres per hour, ${src.label.substringAfter("· ").lowercase()}" }
+        ?: "Speed unavailable, ${src.label.lowercase()}"
+    val hdg = heading?.let { "Heading ${it.roundToInt() % 360} degrees ${compassPoint(it)}" } ?: "Heading unknown"
+    return "$speed. $hdg."
 }

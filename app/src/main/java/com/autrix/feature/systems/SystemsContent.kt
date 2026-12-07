@@ -65,7 +65,7 @@ fun SystemsContent(preferences: UserPreferences, vm: RootViewModel) {
         Section("MOTION")
         ToggleRow(
             title = "Reduce motion",
-            subtitle = "Instant changes instead of glides. Android's \"Remove animations\" setting is always respected.",
+            subtitle = "Instant changes instead of glides. Android's \"Remove animations\" setting is always respected, and low-memory head units use it automatically.",
             checked = preferences.reduceMotion,
             onCheckedChange = vm::setReduceMotion,
         )

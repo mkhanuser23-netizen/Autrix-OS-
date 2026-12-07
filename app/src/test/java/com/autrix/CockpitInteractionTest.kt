@@ -63,6 +63,12 @@ class CockpitInteractionTest {
         compose.waitForIdle()
     }
 
+    @Test fun speedDialAndHeadingSpeakOneHonestSentence() {
+        start(UserPreferences())
+        compose.onNodeWithContentDescription("Speed unavailable, needs location access. Heading unknown.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Heading unknown").assertIsDisplayed()
+    }
+
     @Test fun themeChipSwitchesToDayFlight() {
         start(UserPreferences(themeMode = ThemeMode.NIGHT))
         compose.onNodeWithContentDescription("Night flight theme").performClick()

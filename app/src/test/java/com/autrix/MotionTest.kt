@@ -25,4 +25,11 @@ class MotionTest {
         assertEquals("N", compassPoint(350.0))
         assertEquals("SW", compassPoint(225.0))
     }
+
+    @Test fun spokenSpeedNamesItsSource() {
+        val live = com.autrix.feature.home.speedDescription(com.autrix.feature.home.SpeedSource(61.6, "km/h · GPS speed", false), 42.0)
+        assertEquals("Speed 62 kilometres per hour, gps speed. Heading 42 degrees NE.", live)
+        val demo = com.autrix.feature.home.speedDescription(com.autrix.feature.home.SpeedSource(100.0, "km/h · DEMO DATA", true), null)
+        assertEquals("Speed 100 kilometres per hour, demo data. Heading unknown.", demo)
+    }
 }

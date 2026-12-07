@@ -34,6 +34,14 @@ val DateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM")
 fun rememberSystemReducedMotion(): Boolean {
     val ctx = LocalContext.current
     return remember {
-        Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f ||
+            isLowEndDevice(ctx)
     }
 }
+
+/**
+ * Budget head units (often 1-2 GB RAM) report themselves as low-RAM. On those, AUTRIX drops
+ * looping effects (album glow, mic pulse) and uses instant transitions to keep frames smooth.
+ */
+fun isLowEndDevice(ctx: android.content.Context): Boolean =
+    (ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.isLowRamDevice == true
