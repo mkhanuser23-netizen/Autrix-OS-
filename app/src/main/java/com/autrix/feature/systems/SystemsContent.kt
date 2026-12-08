@@ -51,6 +51,20 @@ fun SystemsContent(preferences: UserPreferences, vm: RootViewModel) {
             onSelect = { vm.setThemeMode(ThemeMode.entries[it]) },
         )
 
+        Section("ACCENT COLOUR")
+        AutrixSegmented(
+            options = com.autrix.core.model.AccentColor.entries.map { it.label },
+            selectedIndex = com.autrix.core.model.AccentColor.entries.indexOf(preferences.accent),
+            onSelect = { vm.setAccent(com.autrix.core.model.AccentColor.entries[it]) },
+        )
+
+        Section("WALLPAPER")
+        AutrixSegmented(
+            options = listOf("Starfield", "Aurora", "Runway"),
+            selectedIndex = com.autrix.core.model.Backdrop.entries.indexOf(preferences.backdrop),
+            onSelect = { vm.setBackdrop(com.autrix.core.model.Backdrop.entries[it]) },
+        )
+
         Section("DRIVING MODE")
         AutrixSegmented(
             options = listOf("Parked", "Driving"),
@@ -131,7 +145,7 @@ fun SystemsContent(preferences: UserPreferences, vm: RootViewModel) {
             onDismissRequest = { confirmReset = false },
             containerColor = c.panelStrong,
             title = { Text("Reset preferences?", color = c.ink) },
-            text = { Text("Theme, motion, driving mode and home panels go back to their defaults. Vehicle profiles are kept.", color = c.muted) },
+            text = { Text("Theme, colours, wallpaper, motion, driving mode and home panels go back to their defaults. Vehicle profiles are kept.", color = c.muted) },
             confirmButton = { TextButton(onClick = { vm.resetPreferences(); confirmReset = false }) { Text("Reset", color = c.accent) } },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel", color = c.muted) } },
         )

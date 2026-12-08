@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.text.drawText
 import com.autrix.core.design.AutrixButton
 import com.autrix.core.design.AutrixIcons
 import com.autrix.core.design.AutrixMotion
@@ -383,34 +384,63 @@ private fun InstrumentPanel(modifier: Modifier, withWeather: Boolean, onOpenVehi
 @Composable
 private fun SpeedDial(fraction: Float, modifier: Modifier) {
     val c = AutrixTheme.colors
+    val reveal = LocalIntroReveal.current
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val labelStyle = AutrixType.Caption.copy(color = c.muted)
     Canvas(modifier) {
         val r = size.minDimension / 2
         val center = Offset(size.width / 2, size.height / 2)
         drawCircle(c.line, r - 1.dp.toPx(), center, style = Stroke(1.dp.toPx()))
-        // Ticks every 10 km/h across a 270° sweep, longer every 20.
+        // Large dials carry speed figures between the ticks and the arc, so the arc moves inward.
+        val figures = r > 120.dp.toPx()
+        // Ticks every 10 km/h across a 270° sweep, longer every 20. At start-up they light up one
+        // after another (decoration only: the speed arc and number always show the real speed).
         val start = 135f
+        val lit = reveal()
+        val outer = r - 8.dp.toPx()
         for (i in 0..20) {
             val a = Math.toRadians((start + 270f * i / 20f).toDouble())
-            val outer = r - 8.dp.toPx()
             val len = if (i % 2 == 0) 10.dp.toPx() else 5.dp.toPx()
+            // A wave of light runs from 0 to the top of the scale, then every tick settles back.
+            val glow = (1f - kotlin.math.abs(lit * 1.25f - i / 20f) * 6f).coerceIn(0f, 1f)
+            val tick = androidx.compose.ui.graphics.lerp(c.muted, c.accent, glow)
             drawLine(
-                c.muted, Offset(center.x + (outer * cos(a)).toFloat(), center.y + (outer * sin(a)).toFloat()),
+                tick, Offset(center.x + (outer * cos(a)).toFloat(), center.y + (outer * sin(a)).toFloat()),
                 Offset(center.x + ((outer - len) * cos(a)).toFloat(), center.y + ((outer - len) * sin(a)).toFloat()),
                 1.5.dp.toPx(), cap = StrokeCap.Round,
             )
+            // Speed figures every 40 km/h on large dials.
+            if (i % 4 == 0 && figures) {
+                val text = measurer.measure((i * 10).toString(), labelStyle)
+                val lr = outer - len - 12.dp.toPx()
+                drawText(
+                    text,
+                    topLeft = Offset(
+                        center.x + (lr * cos(a)).toFloat() - text.size.width / 2f,
+                        center.y + (lr * sin(a)).toFloat() - text.size.height / 2f,
+                    ),
+                )
+            }
         }
-        val ar = r * 0.78f
+        val ar = if (figures) r - 58.dp.toPx() else r * 0.78f
         val topLeft = Offset(center.x - ar, center.y - ar)
         val arcSize = Size(ar * 2, ar * 2)
         val w = (r * 0.065f).coerceIn(6.dp.toPx(), 12.dp.toPx())
         drawArc(c.track, start, 270f, false, topLeft, arcSize, style = Stroke(w, cap = StrokeCap.Round))
         if (fraction > 0.001f) {
-            rotate(0f) {
-                drawArc(
-                    Brush.linearGradient(listOf(AutrixPalette.AviationBlue, c.accent), start = Offset(topLeft.x, topLeft.y + arcSize.height), end = Offset(topLeft.x + arcSize.width, topLeft.y)),
-                    start, 270f * fraction, false, topLeft, arcSize, style = Stroke(w, cap = StrokeCap.Round),
-                )
-            }
+            val sweep = 270f * fraction
+            // Glow: the same arc, wider and fainter, underneath. No blur, so it is cheap on head units.
+            drawArc(c.accent.copy(alpha = 0.10f), start, sweep, false, topLeft, arcSize, style = Stroke(w * 3.2f, cap = StrokeCap.Round))
+            drawArc(c.accent.copy(alpha = 0.18f), start, sweep, false, topLeft, arcSize, style = Stroke(w * 1.9f, cap = StrokeCap.Round))
+            drawArc(
+                Brush.linearGradient(listOf(c.primaryButton, c.accent), start = Offset(topLeft.x, topLeft.y + arcSize.height), end = Offset(topLeft.x + arcSize.width, topLeft.y)),
+                start, sweep, false, topLeft, arcSize, style = Stroke(w, cap = StrokeCap.Round),
+            )
+            // Glowing tip where the arc ends.
+            val ta = Math.toRadians((start + sweep).toDouble())
+            val tip = Offset(center.x + (ar * cos(ta)).toFloat(), center.y + (ar * sin(ta)).toFloat())
+            drawCircle(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.55f), Color.Transparent), tip, w * 2.4f), w * 2.4f, tip)
+            drawCircle(Color.White.copy(alpha = if (c.isNight) 0.9f else 0.7f), w * 0.32f, tip)
         }
     }
 }

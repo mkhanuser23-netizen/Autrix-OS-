@@ -159,7 +159,29 @@ class CockpitScreenshotTest {
     @Test @Config(qualifiers = "w720dp-h1280dp-port-xhdpi")
     fun adPortrait() { adOnly(); shot("ad-portrait", UserPreferences(), sample = true) }
 
-    private fun shot(name: String, prefs: UserPreferences, sample: Boolean = false, openDock: String? = null) {
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-xhdpi")
+    fun lookEmeraldAurora() = shot("look-emerald-aurora", UserPreferences(accent = com.autrix.core.model.AccentColor.EMERALD, backdrop = com.autrix.core.model.Backdrop.AURORA), sample = true)
+
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-xhdpi")
+    fun lookVioletRunway() = shot("look-violet-runway", UserPreferences(accent = com.autrix.core.model.AccentColor.VIOLET, backdrop = com.autrix.core.model.Backdrop.RUNWAY), sample = true)
+
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-xhdpi")
+    fun lookIceDayAurora() = shot("look-ice-day-aurora", UserPreferences(themeMode = ThemeMode.DAY, accent = com.autrix.core.model.AccentColor.ICE, backdrop = com.autrix.core.model.Backdrop.AURORA), sample = true)
+
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-xhdpi")
+    fun lookCyanRunwayDay() = shot("look-cyan-day-runway", UserPreferences(themeMode = ThemeMode.DAY, backdrop = com.autrix.core.model.Backdrop.RUNWAY), sample = true)
+
+    /** Frames of the start-up sequence: the wordmark, then the panels gliding in. */
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-xhdpi")
+    fun introFrames() {
+        compose.mainClock.autoAdvance = false
+        shot("intro-0700ms", UserPreferences(), sample = true, frameAt = 700)
+        listOf(1000L to "intro-1700ms", 600L to "intro-2300ms").forEach { (step, name) ->
+            compose.mainClock.advanceTimeBy(step); capture(name)
+        }
+    }
+
+    private fun shot(name: String, prefs: UserPreferences, sample: Boolean = false, openDock: String? = null, frameAt: Long? = null) {
         val repo = FakePreferencesRepository().apply { state.value = prefs }
         val vm = RootViewModel(repo)
         compose.setContent {
@@ -174,13 +196,19 @@ class CockpitScreenshotTest {
                 CompositionLocalProvider(com.autrix.feature.nav.LocalLiveMap provides false) { AutrixRoot(vm = vm) }
             }
         }
-        compose.mainClock.advanceTimeBy(2_000)
+        if (frameAt != null) { compose.mainClock.advanceTimeBy(frameAt); capture(name); return }
+        // Start-up sequence (about 1.7 s) and panel reveal (about 1.1 s) finish before the picture.
+        compose.mainClock.advanceTimeBy(4_000)
         compose.waitForIdle()
         if (openDock != null) {
             compose.onAllNodesWithText(openDock).onFirst().performClick()
             compose.mainClock.advanceTimeBy(2_000)
             compose.waitForIdle()
         }
+        capture(name)
+    }
+
+    private fun capture(name: String) {
         val view = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))

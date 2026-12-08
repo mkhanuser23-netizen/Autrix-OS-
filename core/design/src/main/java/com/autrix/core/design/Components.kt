@@ -40,6 +40,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -101,6 +103,15 @@ fun GlassPanel(
             .clip(shape)
             .background(Brush.verticalGradient(listOf(c.panelTop, c.panelBottom)))
             .border(1.dp, c.line, shape)
+            .drawWithContent {
+                drawContent()
+                // Light catching the top edge of the glass.
+                val inset = 28.dp.toPx()
+                drawLine(
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (c.isNight) 0.16f else 0.6f), Color.Transparent), inset, size.width - inset),
+                    Offset(inset, 1.dp.toPx()), Offset(size.width - inset, 1.dp.toPx()), strokeWidth = 1.dp.toPx(),
+                )
+            }
             .then(click)
             .padding(contentPadding),
         content = content,
@@ -265,6 +276,12 @@ fun AutrixDock(items: List<DockItem>, selectedIndex: Int, onSelect: (DockItem) -
                     .alpha(alpha)
                     .clip(hl)
                     .background(c.accentSoft)
+                    // Soft glow rising from the bottom of the selected tab, like a lit cockpit key.
+                    .drawBehind {
+                        drawRect(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.30f), Color.Transparent), Offset(size.width / 2, size.height * 1.1f), size.width * 0.7f))
+                        val bar = 22.dp.toPx()
+                        drawLine(c.accent, Offset(size.width / 2 - bar / 2, size.height - 3.dp.toPx()), Offset(size.width / 2 + bar / 2, size.height - 3.dp.toPx()), 2.5.dp.toPx(), cap = StrokeCap.Round)
+                    }
                     .border(1.dp, c.accent.copy(alpha = 0.55f), hl),
             )
             Row(Modifier.fillMaxSize()) {

@@ -10,6 +10,7 @@ const val PACKAGE = "com.autrix.launcher"
 /** The everyday path: open AUTRIX, visit each main screen from the dock, come back home. Read-only. */
 fun MacrobenchmarkScope.everydayJourney() {
     device.wait(Until.hasObject(By.text("Where to?")), 5_000)
+    Thread.sleep(3_000) // let the start-up sequence (about 1.7 s) and the panel reveal finish
     for (screen in listOf("Media", "Vehicle", "Weather", "Apps", "Systems", "Home")) openTab(screen)
 }
 
