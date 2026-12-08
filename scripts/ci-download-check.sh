@@ -131,6 +131,52 @@ for i in 1 2 3 4 5; do
   note ""
 done
 
+# ---- Update from inside AUTRIX: an older-numbered copy finds the release and updates itself ----
+NEW=$(sed -n 's/.*versionName = .*"\([0-9.]*\)".*/\1/p' app/build.gradle.kts)
+upd=0
+resumed() { adb shell dumpsys activity activities | grep -m1 -i resumedactivity | tr -d '\r'; }
+note "## Update from inside AUTRIX"
+if [ -f old/autrix-0.0.1.apk ]; then
+  adb uninstall $PKG >/dev/null 2>&1 || true
+  adb install old/autrix-0.0.1.apk >/dev/null && note "- Installed an older-numbered copy: $(adb shell dumpsys package $PKG | grep -m1 -o 'versionName=[^ ]*' | tr -d '\r')"
+  adb shell am start -n $PKG/com.autrix.MainActivity >/dev/null 2>&1; sleep 8
+  dump_ui; tap_any "Driving" >/dev/null && sleep 2   # installing is offered only when Parked
+  chip=""
+  for t in $(seq 1 20); do dump_ui; if python3 scripts/ci-tap.py "$UI" "Update" >/dev/null; then chip=yes; break; fi; sleep 3; done
+  shot "update-1-chip"
+  if [ -n "$chip" ]; then
+    note "- AUTRIX found the new release by itself: Update chip shown"
+    tap_any "Update" >/dev/null; sleep 3
+    asked=""; steps=""
+    for t in $(seq 1 60); do
+      v=$(adb shell dumpsys package $PKG | grep -m1 -o 'versionName=[^ ]*' | tr -d '\r')
+      [ "$v" = "versionName=$NEW" ] && { upd=1; break; }
+      dump_ui; s=$(texts); r=$(resumed)
+      case "$r" in
+        *ackageinstaller*|*Settings*|*settings*)
+          case "$s" in *"Allow from this source"*) b=$(tap_any "Allow from this source") && { steps="$steps, $b"; sleep 1; adb shell input keyevent KEYCODE_BACK; }; continue;; esac
+          case "$s" in *"App scan recommended"*|*"looks safe"*) shot "update-2-play-protect";; esac
+          b=$(tap_any "Update" "Install" "Install anyway" "Install without scanning" "Scan app" "Continue" "OK") || { adb shell input swipe 640 560 640 120 400; sleep 1; dump_ui; b=$(tap_any "Update" "Install" "Scan app" "Install without scanning") || b=""; }
+          [ -n "$b" ] && steps="$steps, installer: $b"; [ "$t" -lt 30 ] && shot "update-3-installer"
+          ;;
+        *$PKG*)
+          b=$(tap_any "Download and install" "Allow installs") || { adb shell input swipe 640 520 640 220 300; sleep 1; dump_ui; b=$(tap_any "Download and install" "Allow installs") || b=""; }
+          [ -n "$b" ] && steps="$steps, $b"
+          ;;
+        *) adb shell am start -n $PKG/com.autrix.MainActivity >/dev/null 2>&1 ;;
+      esac
+      sleep 3
+    done
+    note "- Steps: ${steps#, }"
+    if [ $upd = 1 ]; then
+      adb shell am start -n $PKG/com.autrix.MainActivity >/dev/null 2>&1; sleep 8; shot "update-4-done"
+      if adb shell pidof $PKG >/dev/null; then note "- Updated itself to $NEW from the release page and started: **yes**"; else note "- Updated to $NEW but did not start"; upd=0; fi
+    else note "- Update to $NEW: **did not finish** (screen: $(texts | cut -c1-200))"; shot "update-failed"; fi
+  else note "- **No Update chip** after 60 s"; fi
+else note "- Skipped: no older-numbered copy was built"; fi
+[ $upd = 1 ] || fail=1
+note ""
+
 note "## Result"
 note "- $passed of 5 attempts downloaded, installed and started."
 [ $fail = 0 ] && note "Result: PASS" || note "Result: FAIL"

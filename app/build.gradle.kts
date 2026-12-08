@@ -18,8 +18,9 @@ android {
         applicationId = "com.autrix.launcher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0"
+        // CI builds an older-numbered copy (-PautrixVersionName=0.0.1) to test updating from inside the app.
+        versionCode = (findProperty("autrixVersionCode") as String?)?.toInt() ?: 4
+        versionName = (findProperty("autrixVersionName") as String?) ?: "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Assistant backend (see backend/README.md). Empty means only on-device commands work.
         // No AI API key is ever built into the app.

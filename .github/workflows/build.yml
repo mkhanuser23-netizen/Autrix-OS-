@@ -56,7 +56,7 @@ jobs:
           gh release delete latest-test-build --yes --cleanup-tag || true
           gh release create latest-test-build autrix-test.apk autrix-full-debug.apk --prerelease --title "AUTRIX test build" --notes-file notes.md --target "$GITHUB_SHA"
           # Versioned release, also reachable at /releases/latest/download/autrix.apk
-          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          V=$(sed -n 's/.*versionName = .*"\([0-9.]*\)".*/\1/p' app/build.gradle.kts)
           cp autrix-test.apk autrix.apk
           if gh release view "v$V" >/dev/null 2>&1; then
             gh release upload "v$V" autrix.apk autrix-full-debug.apk --clobber
@@ -77,6 +77,16 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apks, path: app/build/outputs/apk }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build an older-numbered copy to test updating from inside AUTRIX
+        run: |
+          ./gradlew :app:assembleSideload -PautrixVersionName=0.0.1 -PautrixVersionCode=1
+          mkdir -p old && cp app/build/outputs/apk/sideload/app-sideload.apk old/autrix-0.0.1.apk
+          rm -rf app/build/outputs/apk
       - uses: actions/download-artifact@v4
         with: { name: apks, path: app/build/outputs/apk }
       - name: Enable KVM
