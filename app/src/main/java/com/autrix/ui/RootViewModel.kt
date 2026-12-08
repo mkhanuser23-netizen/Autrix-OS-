@@ -39,6 +39,10 @@ class RootViewModel @Inject constructor(
 
     fun setReduceMotion(enabled: Boolean) = launch { repository.setReduceMotion(enabled) }
 
+    fun setAccent(accent: com.autrix.core.model.AccentColor) = launch { repository.setAccent(accent) }
+
+    fun setBackdrop(backdrop: com.autrix.core.model.Backdrop) = launch { repository.setBackdrop(backdrop) }
+
     /** Layout changes are a parked-only action (spec: no complicated settings while driving). */
     fun toggleWidget(widget: DashboardWidget) {
         if (prefs.drivingMode != DrivingMode.PARKED) return

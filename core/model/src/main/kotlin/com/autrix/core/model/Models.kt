@@ -90,8 +90,16 @@ enum class AutrixModule(
     SYSTEMS("Systems", "AUTRIX SYSTEMS", 1, "Display, motion, driving mode, launcher and about.", emptyList()),
 }
 
+/** Accent colour for gauges, highlights and buttons. Warning amber and alert red stay reserved for warnings. */
+enum class AccentColor(val label: String) { CYAN("Cyan"), EMERALD("Emerald"), VIOLET("Violet"), ICE("Ice") }
+
+/** Cockpit wallpaper behind the panels. All are still images, so none costs anything per frame. */
+enum class Backdrop(val label: String) { STARFIELD("Starfield"), AURORA("Aurora"), RUNWAY("Runway grid") }
+
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.NIGHT,
+    val accent: AccentColor = AccentColor.CYAN,
+    val backdrop: Backdrop = Backdrop.STARFIELD,
     val reduceMotion: Boolean = false,
     val drivingMode: DrivingMode = DrivingMode.DRIVING,
     val dashboardWidgets: List<DashboardWidget> = DashboardWidget.Default,

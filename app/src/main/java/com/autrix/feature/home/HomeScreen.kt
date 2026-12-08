@@ -68,7 +68,9 @@ import com.autrix.core.design.AutrixPalette
 import com.autrix.core.design.AutrixTheme
 import com.autrix.core.design.AutrixType
 import com.autrix.core.design.GlassPanel
+import com.autrix.core.design.LocalIntroReveal
 import com.autrix.core.design.LocalReduceMotion
+import com.autrix.core.design.introReveal
 import com.autrix.core.model.AutrixModule
 import com.autrix.core.model.DashboardWidget
 import com.autrix.core.model.ObdPid
@@ -201,6 +203,7 @@ private fun Widget(
     weatherUnderDial: Boolean,
     wide: Boolean,
 ) {
+    val modifier = modifier.introReveal(1 + preferences.dashboardWidgets.indexOf(w).coerceIn(0, 2))
     when (w) {
         DashboardWidget.NAVIGATION -> NavPanel(modifier.sharedPanel(panelKey(AutrixModule.NAV.name), panelScope)) { onOpenModule(AutrixModule.NAV) }
         DashboardWidget.INSTRUMENT -> InstrumentPanel(

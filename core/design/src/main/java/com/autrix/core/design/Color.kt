@@ -82,3 +82,24 @@ val DayFlight = AutrixColors(
     positive = Color(0xFF17824F),
     isNight = false,
 )
+
+/**
+ * Applies the driver's accent colour. Each accent has a night and a day shade chosen for contrast on
+ * that theme's background, and a button colour that keeps white text at 4.5:1 or better.
+ * Warning amber stays separate so warnings and demo labels never look like decoration.
+ */
+fun AutrixColors.withAccent(a: com.autrix.core.model.AccentColor): AutrixColors {
+    val (nightAccent, dayAccent, button) = when (a) {
+        com.autrix.core.model.AccentColor.CYAN -> Triple(AutrixPalette.ElectricCyan, AutrixPalette.AviationBlue, AutrixPalette.AviationBlue)
+        com.autrix.core.model.AccentColor.EMERALD -> Triple(Color(0xFF45E3A6), Color(0xFF0B7A50), Color(0xFF0B7A50))
+        com.autrix.core.model.AccentColor.VIOLET -> Triple(Color(0xFFB9A2FF), Color(0xFF5B3FC4), Color(0xFF5B3FC4))
+        com.autrix.core.model.AccentColor.ICE -> Triple(Color(0xFFCFE8FF), Color(0xFF34597A), Color(0xFF34597A))
+    }
+    val accent = if (isNight) nightAccent else dayAccent
+    return copy(
+        accent = accent,
+        accentSoft = accent.copy(alpha = if (isNight) 0.12f else 0.10f),
+        horizon = accent.copy(alpha = if (isNight) 0.22f else 0.16f),
+        primaryButton = button,
+    )
+}

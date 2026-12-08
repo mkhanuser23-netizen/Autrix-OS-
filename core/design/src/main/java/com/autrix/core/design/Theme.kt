@@ -26,8 +26,13 @@ private fun animate(target: Color, spec: AnimationSpec<Color>, label: String): C
 
 /** Applies NIGHT FLIGHT or DAY FLIGHT, crossfading every colour when it changes. */
 @Composable
-fun AutrixTheme(night: Boolean, reduceMotion: Boolean = false, content: @Composable () -> Unit) {
-    val t = if (night) NightFlight else DayFlight
+fun AutrixTheme(
+    night: Boolean,
+    reduceMotion: Boolean = false,
+    accent: com.autrix.core.model.AccentColor = com.autrix.core.model.AccentColor.CYAN,
+    content: @Composable () -> Unit,
+) {
+    val t = (if (night) NightFlight else DayFlight).withAccent(accent)
     val spec: AnimationSpec<Color> = if (reduceMotion) snap() else AutrixMotion.glide(AutrixMotion.THEME)
     val stars = animateFloatAsState(t.starAlpha, if (reduceMotion) snap() else AutrixMotion.glide(AutrixMotion.THEME), label = "stars").value
     val colors = AutrixColors(
@@ -45,7 +50,7 @@ fun AutrixTheme(night: Boolean, reduceMotion: Boolean = false, content: @Composa
         accentSoft = animate(t.accentSoft, spec, "accentSoft"),
         onAccent = animate(t.onAccent, spec, "onAccent"),
         track = animate(t.track, spec, "track"),
-        primaryButton = t.primaryButton,
+        primaryButton = animate(t.primaryButton, spec, "primaryButton"),
         warning = animate(t.warning, spec, "warning"),
         positive = animate(t.positive, spec, "positive"),
         isNight = night,

@@ -120,7 +120,7 @@ fun AutrixButton(
     val shape = RoundedCornerShape(16.dp)
     val interaction = remember { MutableInteractionSource() }
     val scale = rememberPressScale(interaction)
-    val bg = if (primary) Brush.verticalGradient(listOf(Color(0xFF2A8FD4), c.primaryButton)) else SolidColor(c.panelStrong)
+    val bg = if (primary) Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(c.primaryButton, Color.White, 0.14f), c.primaryButton)) else SolidColor(c.panelStrong)
     val fg = if (primary) Color.White else c.ink
     Row(
         modifier

@@ -75,6 +75,7 @@ import com.autrix.core.design.AutrixMotion
 import com.autrix.core.design.AutrixTheme
 import com.autrix.core.design.AutrixType
 import com.autrix.core.design.CockpitBackground
+import com.autrix.core.design.introReveal
 import com.autrix.core.design.DockItem
 import com.autrix.core.design.StatusChip
 import com.autrix.core.model.AutrixModule
@@ -116,7 +117,16 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
     val night = prefs.themeMode.resolveNight(isSystemInDarkTheme())
     val reduce = prefs.reduceMotion || rememberSystemReducedMotion()
 
-    AutrixTheme(night = night, reduceMotion = reduce) {
+    // Start-up sequence once per launch, then the cockpit's panels glide in one after another.
+    var introDone by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val reveal = remember { androidx.compose.animation.core.Animatable(if (introDone) 1f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(introDone, reduce) {
+        if (reduce) reveal.snapTo(1f)
+        else if (introDone) reveal.animateTo(1f, androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.LinearEasing))
+    }
+
+    AutrixTheme(night = night, reduceMotion = reduce, accent = prefs.accent) {
+      CompositionLocalProvider(com.autrix.core.design.LocalIntroReveal provides { reveal.value }) {
         val nav = rememberNavController()
         val entry by nav.currentBackStackEntryAsState()
         val dest = entry?.destination
@@ -132,7 +142,7 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
         val exit: FiniteAnimationSpec<Float> = if (reduce) snap() else AutrixMotion.glide(AutrixMotion.STANDARD)
 
         Box(Modifier.fillMaxSize()) {
-            CockpitBackground()
+            CockpitBackground(backdrop = prefs.backdrop)
             BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                 val landscape = maxWidth > maxHeight
                 val compact = maxHeight < 560.dp || maxWidth < 600.dp
@@ -143,6 +153,7 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
                 CompositionLocalProvider(com.autrix.core.design.LocalShortScreen provides short) {
                 Column(Modifier.fillMaxSize()) {
                     TopStatusBar(
+                        modifier = Modifier.introReveal(0),
                         short = short,
                         night = night,
                         driving = prefs.drivingMode == DrivingMode.DRIVING,
@@ -199,6 +210,7 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
                             compact = compact,
                             iconsOnly = short,
                             modifier = Modifier
+                                .introReveal(4)
                                 .widthIn(max = 960.dp)
                                 .fillMaxWidth()
                                 .padding(horizontal = if (short) 16.dp else 24.dp, vertical = if (short) 4.dp else if (compact) 6.dp else 12.dp)
@@ -208,7 +220,9 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
                 }
                 }
             }
+            if (!introDone && !reduce) com.autrix.core.design.StartupIntro(onFinished = { introDone = true })
         }
+      }
     }
 }
 
@@ -227,11 +241,11 @@ private fun NavHostController.openKey(key: String) {
 }
 
 @Composable
-private fun TopStatusBar(short: Boolean, night: Boolean, driving: Boolean, compact: Boolean, narrow: Boolean, showTape: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
+private fun TopStatusBar(modifier: Modifier = Modifier, short: Boolean, night: Boolean, driving: Boolean, compact: Boolean, narrow: Boolean, showTape: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
     val c = AutrixTheme.colors
     Row(
         // Narrow screens (phones, small portrait head units) keep the clock and drop the extras.
-        Modifier.fillMaxWidth().height(if (short) 56.dp else if (compact) 64.dp else 80.dp).padding(horizontal = if (narrow) 16.dp else 24.dp),
+        modifier.fillMaxWidth().height(if (short) 56.dp else if (compact) 64.dp else 80.dp).padding(horizontal = if (narrow) 16.dp else 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (narrow) 10.dp else 16.dp),
     ) {

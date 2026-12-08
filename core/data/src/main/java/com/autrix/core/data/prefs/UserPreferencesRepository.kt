@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.autrix.core.model.AccentColor
+import com.autrix.core.model.Backdrop
 import com.autrix.core.model.DashboardWidget
 import com.autrix.core.model.DrivingMode
 import com.autrix.core.model.ThemeMode
@@ -23,6 +25,8 @@ interface UserPreferencesRepository {
     val preferences: Flow<UserPreferences>
     suspend fun setThemeMode(mode: ThemeMode)
     suspend fun setReduceMotion(enabled: Boolean)
+    suspend fun setAccent(accent: AccentColor)
+    suspend fun setBackdrop(backdrop: Backdrop)
     suspend fun setDrivingMode(mode: DrivingMode)
     suspend fun setDashboardWidgets(widgets: List<DashboardWidget>)
     suspend fun setActiveVehicle(id: Long?)
@@ -37,6 +41,8 @@ class DataStoreUserPreferencesRepository @Inject constructor(
     private object Keys {
         val THEME = stringPreferencesKey("theme_mode")
         val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
+        val ACCENT = stringPreferencesKey("accent")
+        val BACKDROP = stringPreferencesKey("backdrop")
         val DRIVING = stringPreferencesKey("driving_mode")
         val WIDGETS = stringPreferencesKey("dashboard_widgets")
         val VEHICLE = longPreferencesKey("active_vehicle_id")
@@ -48,6 +54,8 @@ class DataStoreUserPreferencesRepository @Inject constructor(
             UserPreferences(
                 themeMode = p[Keys.THEME].toEnum(ThemeMode.NIGHT),
                 reduceMotion = p[Keys.REDUCE_MOTION] ?: false,
+                accent = p[Keys.ACCENT].toEnum(AccentColor.CYAN),
+                backdrop = p[Keys.BACKDROP].toEnum(Backdrop.STARFIELD),
                 drivingMode = p[Keys.DRIVING].toEnum(DrivingMode.DRIVING),
                 dashboardWidgets = p[Keys.WIDGETS]?.let(::parseWidgets) ?: DashboardWidget.Default,
                 activeVehicleId = p[Keys.VEHICLE],
@@ -57,6 +65,8 @@ class DataStoreUserPreferencesRepository @Inject constructor(
 
     override suspend fun setThemeMode(mode: ThemeMode) { dataStore.edit { it[Keys.THEME] = mode.name } }
     override suspend fun setReduceMotion(enabled: Boolean) { dataStore.edit { it[Keys.REDUCE_MOTION] = enabled } }
+    override suspend fun setAccent(accent: AccentColor) { dataStore.edit { it[Keys.ACCENT] = accent.name } }
+    override suspend fun setBackdrop(backdrop: Backdrop) { dataStore.edit { it[Keys.BACKDROP] = backdrop.name } }
     override suspend fun setDrivingMode(mode: DrivingMode) { dataStore.edit { it[Keys.DRIVING] = mode.name } }
     override suspend fun setDashboardWidgets(widgets: List<DashboardWidget>) {
         dataStore.edit { it[Keys.WIDGETS] = widgets.distinct().joinToString(",") { w -> w.name } }

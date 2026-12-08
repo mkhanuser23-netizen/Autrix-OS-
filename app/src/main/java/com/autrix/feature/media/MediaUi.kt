@@ -221,7 +221,7 @@ private fun AmbientHalo(modifier: Modifier) {
         if (ry <= 0f || rx <= 0f) return@Canvas
         scale(scaleX = rx / ry, scaleY = 1f, pivot = center) {
             drawCircle(
-                Brush.radialGradient(listOf(c.accent.copy(alpha = 0.55f * breath), com.autrix.core.design.AutrixPalette.AviationBlue.copy(alpha = 0.3f * breath), Color.Transparent), center, ry),
+                Brush.radialGradient(listOf(c.accent.copy(alpha = 0.55f * breath), c.primaryButton.copy(alpha = 0.3f * breath), Color.Transparent), center, ry),
                 ry, center,
             )
         }
@@ -272,7 +272,7 @@ private fun TickProgress(np: NowPlaying) {
             drawLine(c.track, Offset(0f, y), Offset(size.width, y), 4.dp.toPx(), StrokeCap.Round)
             if (fraction > 0f) {
                 drawLine(
-                    Brush.horizontalGradient(listOf(com.autrix.core.design.AutrixPalette.AviationBlue, c.accent), 0f, size.width * fraction),
+                    Brush.horizontalGradient(listOf(c.primaryButton, c.accent), 0f, size.width * fraction),
                     Offset(0f, y), Offset(size.width * fraction, y), 4.dp.toPx(), StrokeCap.Round,
                 )
             }
