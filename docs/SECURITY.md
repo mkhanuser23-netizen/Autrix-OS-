@@ -19,12 +19,14 @@ Reviewed against the source in this repository. "Checked by test" means an autom
 | Location (coarse/fine) | Your position on the OSM map and local weather. Weather sends coordinates rounded to about 1 km. |
 | Notification access | Reading the active media session for track info and play/pause/skip. Notifications are not read or stored. |
 | BLUETOOTH_CONNECT (Android 12+) | Connecting to an already paired OBD-II adapter. No scanning. |
-| INTERNET, NETWORK_STATE | Map tiles, place search, weather, assistant backend; Wi-Fi status. |
+| INTERNET, NETWORK_STATE | Map tiles, place search, weather, assistant backend, update check; Wi-Fi status. |
+| REQUEST_INSTALL_PACKAGES | Handing a downloaded AUTRIX update to Android's installer. Android asks the driver to allow it once, and to confirm every install. |
 
 ## Network
 
 - All endpoints are HTTPS: OpenStreetMap tiles, Nominatim search (only when the user presses Go), Open-Meteo, and the assistant backend (the app refuses a non-HTTPS backend URL).
 - No analytics or tracking libraries.
+- Updates: AUTRIX asks `api.github.com` for this repository's latest release (no account, no data about the driver; at most every 6 hours, or when "Check for updates" is tapped). The update downloads only from `https://github.com/` addresses, over HTTPS redirects only, and must match GitHub's SHA-256 digest of the release file before it is installed. Android's installer then asks the driver to confirm, and Android rejects any file not signed with the same key as the installed app. Installing is only offered when Parked. **Checked by test** (`UpdatesTest`, `UpdateFlowTest`).
 - No AI API key is in the app. `backend/` holds it server-side and limits each address to 20 requests a minute, with an optional device token. Only whitelisted context fields are forwarded, never location. **Checked by test** (`backend/server.test.mjs`).
 
 ## Data on the unit
@@ -35,6 +37,7 @@ Reviewed against the source in this repository. "Checked by test" means an autom
 ## Exported components
 
 - `MainActivity`: exported, because it is the launcher and HOME activity.
+- `UpdateInstallReceiver`: not exported; only Android's installer reaches it, through AUTRIX's own pending intent.
 - `AutrixNotificationListener`: exported, as Android requires, but protected by `BIND_NOTIFICATION_LISTENER_SERVICE`, so only the system can bind to it.
 
 ## Release

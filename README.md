@@ -54,6 +54,8 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 Release builds (`./gradlew assembleRelease`) are minified and include a startup profile. To sign them, set `AUTRIX_KEYSTORE`, `AUTRIX_KEYSTORE_PASSWORD`, `AUTRIX_KEY_ALIAS` and `AUTRIX_KEY_PASSWORD`; otherwise the APK is unsigned.
 
 ## Install on a head unit
+**Already have 0.4.0 or newer?** Update from inside AUTRIX: when a new version is out an **Update** chip appears in the top bar. Tap it (or **Systems → Updates → Check for updates**), switch to **Parked**, tap **Download and install**, and confirm in Android's installer. The first time, Android asks you to allow installs from AUTRIX.
+
 **Easiest (no computer):** in the head unit's browser open
 https://github.com/mkhanuser23-netizen/Autrix-OS-/releases/latest/download/autrix.apk
 1. Chrome asks "File might be harmful. Download anyway?" (it asks this for every APK): tap **Download anyway**.

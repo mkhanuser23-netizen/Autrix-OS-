@@ -18,6 +18,7 @@ object AutrixIcons {
     const val Garage = "M3 10l9-6 9 6v10H3zM7 20v-6h10v6"
     const val Systems = "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"
     const val Apps = "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"
+    const val Download = "M12 3v12M7 10l5 5 5-5M4 20h16"
     const val Back = "M15 5l-7 7 7 7"
     const val Moon = "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"
     const val Sun = "M12 4V2M12 22v-2M4 12H2M22 12h-2M6 6L4.5 4.5M19.5 19.5L18 18M6 18l-1.5 1.5M19.5 4.5L18 6M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"

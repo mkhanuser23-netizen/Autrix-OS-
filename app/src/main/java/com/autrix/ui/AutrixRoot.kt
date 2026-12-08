@@ -155,6 +155,7 @@ fun AutrixRoot(vm: RootViewModel = hiltViewModel()) {
                 Column(Modifier.fillMaxSize()) {
                     TopStatusBar(
                         modifier = Modifier.introReveal(0),
+                        onOpenUpdates = { nav.openKey(AutrixModule.SYSTEMS.name) },
                         short = short,
                         night = night,
                         driving = prefs.drivingMode == DrivingMode.DRIVING,
@@ -242,7 +243,7 @@ private fun NavHostController.openKey(key: String) {
 }
 
 @Composable
-private fun TopStatusBar(modifier: Modifier = Modifier, short: Boolean, night: Boolean, driving: Boolean, compact: Boolean, narrow: Boolean, showTape: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
+private fun TopStatusBar(modifier: Modifier = Modifier, onOpenUpdates: () -> Unit = {}, short: Boolean, night: Boolean, driving: Boolean, compact: Boolean, narrow: Boolean, showTape: Boolean, onToggleTheme: () -> Unit, onToggleDriving: () -> Unit, onOpenConnect: () -> Unit) {
     val c = AutrixTheme.colors
     Row(
         // Narrow screens (phones, small portrait head units) keep the clock and drop the extras.
@@ -265,6 +266,16 @@ private fun TopStatusBar(modifier: Modifier = Modifier, short: Boolean, night: B
             if (showTape) LiveHeadingTape(Modifier.width(360.dp).height(52.dp))
         }
         if (!narrow) LiveStatusIcons(onOpenConnect)
+        val update by com.autrix.update.LocalUpdates.current.state.collectAsStateWithLifecycle()
+        if (update is com.autrix.update.UpdateState.Available) {
+            StatusChip(
+                iconOnly = narrow,
+                text = "Update",
+                icon = AutrixIcons.Download,
+                color = c.accent,
+                onClick = onOpenUpdates,
+            )
+        }
         StatusChip(
             iconOnly = narrow,
             text = if (driving) "Driving" else "Parked",

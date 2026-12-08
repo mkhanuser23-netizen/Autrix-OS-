@@ -24,6 +24,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.autrix.BuildConfig
 import com.autrix.core.design.AutrixButton
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.autrix.core.design.AutrixIcons
 import com.autrix.core.design.AutrixSegmented
 import com.autrix.core.design.AutrixTheme
 import com.autrix.core.design.AutrixType
@@ -129,6 +131,9 @@ fun SystemsContent(preferences: UserPreferences, vm: RootViewModel) {
         )
         if (launcherMessage != null) Text(launcherMessage!!, style = AutrixType.Caption, color = c.warning)
 
+        Section("UPDATES")
+        UpdatesSection(parked)
+
         Section("ABOUT AUTRIX")
         InfoRow("Version", BuildConfig.VERSION_NAME)
         InfoRow("Build", if (BuildConfig.DEBUG) "Debug" else "Release")
@@ -155,4 +160,50 @@ fun SystemsContent(preferences: UserPreferences, vm: RootViewModel) {
 @Composable
 private fun Section(title: String) {
     Text(title, style = AutrixType.Label, color = AutrixTheme.colors.muted, modifier = Modifier.padding(top = 14.dp))
+}
+
+/** Check for, download and install a newer AUTRIX. Installing needs Parked: the launcher restarts. */
+@Composable
+private fun UpdatesSection(parked: Boolean) {
+    val c = AutrixTheme.colors
+    val updates = com.autrix.update.LocalUpdates.current
+    val state by updates.state.collectAsStateWithLifecycle()
+    val time = remember { java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT) }
+    val (line, tone) = when (val s = state) {
+        com.autrix.update.UpdateState.Idle -> "Version ${BuildConfig.VERSION_NAME}. Tap Check for updates." to c.muted
+        com.autrix.update.UpdateState.Checking -> "Checking for a newer version..." to c.muted
+        is com.autrix.update.UpdateState.UpToDate -> "Version ${BuildConfig.VERSION_NAME} is the latest (checked ${time.format(java.util.Date(s.checkedAtMillis))})." to c.positive
+        is com.autrix.update.UpdateState.Available -> "AUTRIX ${s.update.version} is available (%.1f MB). You have ${BuildConfig.VERSION_NAME}.".format(s.update.sizeBytes / 1_048_576.0) to c.accent
+        is com.autrix.update.UpdateState.Downloading -> "Downloading AUTRIX ${s.update.version}: ${(s.fraction * 100).toInt()}%" to c.accent
+        is com.autrix.update.UpdateState.NeedsPermission -> "Android needs your OK once: allow AUTRIX to install apps, then come back and tap Download and install again." to c.warning
+        is com.autrix.update.UpdateState.Installing -> "Android's installer is open: tap Update to finish. AUTRIX restarts as the new version." to c.accent
+        is com.autrix.update.UpdateState.Failed -> s.reason to c.warning
+    }
+    Text(line, style = AutrixType.Body, color = tone)
+    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        when (state) {
+            is com.autrix.update.UpdateState.Available, is com.autrix.update.UpdateState.Failed ->
+                if ((state as? com.autrix.update.UpdateState.Failed)?.update != null || state is com.autrix.update.UpdateState.Available) {
+                    AutrixButton("Download and install", onClick = updates::downloadAndInstall, enabled = parked, icon = AutrixIcons.Download)
+                }
+            is com.autrix.update.UpdateState.NeedsPermission -> {
+                AutrixButton("Allow installs", onClick = updates::openInstallPermissionSettings, primary = false)
+                AutrixButton("Download and install", onClick = updates::downloadAndInstall, enabled = parked, icon = AutrixIcons.Download)
+            }
+            else -> Unit
+        }
+        AutrixButton(
+            "Check for updates",
+            onClick = { updates.check() },
+            primary = false,
+            enabled = state !is com.autrix.update.UpdateState.Checking && state !is com.autrix.update.UpdateState.Downloading,
+        )
+    }
+    if (!parked && (state is com.autrix.update.UpdateState.Available || state is com.autrix.update.UpdateState.NeedsPermission)) {
+        Text("Switch to Parked to install: AUTRIX restarts during an update.", style = AutrixType.Caption, color = c.warning)
+    }
+    Text(
+        "Updates come from AUTRIX's public release page. The file is checked against the release before installing, Android asks you to confirm, and Android only accepts updates signed like the app you have.",
+        style = AutrixType.Caption, color = c.muted,
+    )
 }

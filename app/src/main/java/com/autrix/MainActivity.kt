@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var connect: com.autrix.connect.ConnectRepository
     @Inject lateinit var vehicle: com.autrix.obd.VehicleDataRepository
     @Inject lateinit var motion: com.autrix.motion.MotionRepository
+    @Inject lateinit var updates: com.autrix.update.UpdateRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,6 +29,7 @@ class MainActivity : ComponentActivity() {
                 com.autrix.connect.LocalConnect provides connect,
                 com.autrix.obd.LocalVehicle provides vehicle,
                 com.autrix.motion.LocalMotion provides motion,
+                com.autrix.update.LocalUpdates provides updates,
             ) { AutrixRoot() } }
     }
 
@@ -43,5 +45,6 @@ class MainActivity : ComponentActivity() {
         connect.start()
         weather.refreshIfStale()
         motion.start()
+        updates.check(quiet = true) // at most every few hours; shows an Update chip when one is out
     }
 }
