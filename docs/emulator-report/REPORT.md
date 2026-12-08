@@ -1,13 +1,13 @@
 # AUTRIX emulator report
 
-Commit `f24d3eaf3a07818949852237522768e1642c8f8d`. Emulated head unit: Android 14, 1280x720, density 320.
+Commit `40ad03928a99585c1cd252bcd0cd22f883f848d0`. Emulated head unit: Android 14, 1280x720, density 320.
 An emulator is not a real head unit: timings here are a guide, not a promise.
 
 ## Install
 - Installed: yes
 
 ## Startup
-- Cold start: 3467 ms
+- Cold start: 4246 ms
 
 ## Every screen, tapped through the dock
 - Nav: opened (dock shows it selected)
@@ -21,10 +21,10 @@ An emulator is not a real head unit: timings here are a guide, not a promise.
 
 ## Smoothness while moving between screens
 (The emulator draws with software, not a graphics chip, so these numbers are far slower than real hardware and only useful for spotting big changes.)
-- Total frames rendered: 316
-- Janky frames: 289 (91.46%)
-- Janky frames (legacy): 316 (100.00%)
-- 50th percentile: 89ms
+- Total frames rendered: 318
+- Janky frames: 298 (93.71%)
+- Janky frames (legacy): 318 (100.00%)
+- 50th percentile: 85ms
 - 90th percentile: 150ms
 - 99th percentile: 350ms
 
@@ -33,7 +33,7 @@ An emulator is not a real head unit: timings here are a guide, not a promise.
 - Portrait dock, Home: opened
 
 ## Memory
--  TOTAL PSS: 87321 TOTAL RSS: 209916 TOTAL SWAP (KB): 0
+-  TOTAL PSS: 91475 TOTAL RSS: 213816 TOTAL SWAP (KB): 0
 
 ## Accessibility (home screen)
 - Tappable elements Android sees with no text or label: 3 (Compose buttons often carry their label on a child; the JVM tests check this precisely)
@@ -46,12 +46,12 @@ An emulator is not a real head unit: timings here are a guide, not a promise.
 - Passed: no errors from Google's Accessibility Test Framework
 
 ## Startup profile and benchmarks
-- Measured startup profile: generated (20481 rules)
+- Measured startup profile: generated (20647 rules)
 - Benchmarks: ran
-- startupWithProfile · timeToInitialDisplayMs: median 2085.6, min 1837.9, max 2189.3
-- startupWithoutProfile · timeToInitialDisplayMs: median 2597.5, min 2209.5, max 3005.0
-- everydayJourneyFrames · frameCount: median 149.0, min 146.0, max 154.0
-- everydayJourneyFrames · frameDurationCpuMs: p50 75.2, p90 93.1, p99 126.0
-- everydayJourneyFrames · frameOverrunMs: p50 88.0, p90 116.3, p99 165.9
+- startupWithProfile · timeToInitialDisplayMs: median 904.7, min 866.3, max 1040.7
+- startupWithoutProfile · timeToInitialDisplayMs: median 918.9, min 865.6, max 988.0
+- everydayJourneyFrames · frameCount: median 295.0, min 292.0, max 315.0
+- everydayJourneyFrames · frameDurationCpuMs: p50 65.5, p90 78.3, p99 114.9
+- everydayJourneyFrames · frameOverrunMs: p50 74.9, p90 93.9, p99 147.1
 
 Result: PASS
