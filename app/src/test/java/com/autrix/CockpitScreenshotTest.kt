@@ -181,6 +181,19 @@ class CockpitScreenshotTest {
         }
     }
 
+    /** All frames of the start-up sequence at 30 fps (about 4 s), for a short video. Only with AUTRIX_INTRO_FRAMES=1. */
+    @Test @Config(qualifiers = "w1280dp-h720dp-land-mdpi")
+    fun introVideoFrames() {
+        org.junit.Assume.assumeTrue(System.getenv("AUTRIX_INTRO_FRAMES") == "1")
+        compose.mainClock.autoAdvance = false
+        File("build/screenshots/intro").mkdirs()
+        shot("intro/frame-000", UserPreferences(), sample = true, frameAt = 0)
+        for (i in 1..130) {
+            compose.mainClock.advanceTimeBy(33)
+            capture("intro/frame-%03d".format(i))
+        }
+    }
+
     private fun shot(name: String, prefs: UserPreferences, sample: Boolean = false, openDock: String? = null, frameAt: Long? = null) {
         val repo = FakePreferencesRepository().apply { state.value = prefs }
         val vm = RootViewModel(repo)
