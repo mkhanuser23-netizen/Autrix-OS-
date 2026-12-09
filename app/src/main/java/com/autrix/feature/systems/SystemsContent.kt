@@ -46,6 +46,18 @@ fun SystemsContent(preferences: UserPreferences, vm: RootViewModel) {
     var launcherMessage by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // An update waiting for the driver goes first, so the top-bar Update chip lands right on it.
+        val updateState by com.autrix.update.LocalUpdates.current.state.collectAsStateWithLifecycle()
+        val updateFirst = updateState.let {
+            it is com.autrix.update.UpdateState.Available || it is com.autrix.update.UpdateState.Downloading ||
+                it is com.autrix.update.UpdateState.NeedsPermission || it is com.autrix.update.UpdateState.Installing ||
+                (it is com.autrix.update.UpdateState.Failed && it.update != null)
+        }
+        if (updateFirst) {
+            Section("UPDATES")
+            UpdatesSection(parked)
+        }
+
         Section("THEME")
         AutrixSegmented(
             options = listOf("Night flight", "Day flight", "Automatic"),
@@ -131,8 +143,10 @@ fun SystemsContent(preferences: UserPreferences, vm: RootViewModel) {
         )
         if (launcherMessage != null) Text(launcherMessage!!, style = AutrixType.Caption, color = c.warning)
 
-        Section("UPDATES")
-        UpdatesSection(parked)
+        if (!updateFirst) {
+            Section("UPDATES")
+            UpdatesSection(parked)
+        }
 
         Section("ABOUT AUTRIX")
         InfoRow("Version", BuildConfig.VERSION_NAME)

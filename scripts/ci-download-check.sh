@@ -160,7 +160,7 @@ if [ -f old/autrix-0.0.1.apk ]; then
           [ -n "$b" ] && steps="$steps, installer: $b"; [ "$t" -lt 30 ] && shot "update-3-installer"
           ;;
         *$PKG*)
-          b=$(tap_any "Download and install" "Allow installs") || { adb shell input swipe 640 520 640 220 300; sleep 1; dump_ui; b=$(tap_any "Download and install" "Allow installs") || b=""; }
+          b=$(tap_any "Download and install" "Allow installs") || { adb shell input swipe 640 450 640 300 300; sleep 1; dump_ui; b=$(tap_any "Download and install" "Allow installs") || b=""; }
           [ -n "$b" ] && steps="$steps, $b"
           ;;
         *) adb shell am start -n $PKG/com.autrix.MainActivity >/dev/null 2>&1 ;;

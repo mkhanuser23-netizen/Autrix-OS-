@@ -2,7 +2,9 @@ package com.autrix
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -67,6 +69,23 @@ class UpdateFlowTest {
     @Test fun parkedCanInstall() {
         val updates = start(DrivingMode.PARKED)
         compose.onNodeWithText("Download and install").performScrollTo().assertIsEnabled().performClick()
+        assertEquals(1, updates.installs)
+    }
+
+    /** Short head unit (1280x720 at double density): the Update chip lands on the install button, no scrolling. */
+    @Test @Config(qualifiers = "w640dp-h360dp-land-xhdpi")
+    fun shortScreenShowsInstallRightAway() {
+        val updates = FakeUpdates()
+        val vm = RootViewModel(FakePreferencesRepository().apply { state.value = UserPreferences(drivingMode = DrivingMode.PARKED) })
+        compose.setContent {
+            CompositionLocalProvider(com.autrix.feature.nav.LocalLiveMap provides false, LocalUpdates provides updates) { AutrixRoot(vm = vm) }
+        }
+        compose.mainClock.advanceTimeBy(4_000)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Update").performClick()
+        compose.mainClock.advanceTimeBy(1_500)
+        compose.waitForIdle()
+        compose.onNodeWithText("Download and install").assertIsDisplayed().performClick()
         assertEquals(1, updates.installs)
     }
 
