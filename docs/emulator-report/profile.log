@@ -2,26 +2,26 @@
 > Configure project :app
 Passing custom test runner argument android.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors from gradle.properties or command line is not compatible with configuration caching. Please specify this argument using android gradle dsl.
 
-> Task :app:preBuild UP-TO-DATE
 > Task :core:data:preBuild UP-TO-DATE
-> Task :core:design:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :core:data:preReleaseBuild UP-TO-DATE
-> Task :core:design:preBuild UP-TO-DATE
-> Task :app:preNonMinifiedReleaseBuild UP-TO-DATE
-> Task :core:design:preReleaseBuild UP-TO-DATE
 > Task :core:data:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
 > Task :core:data:generateReleaseResValues UP-TO-DATE
-> Task :core:data:generateReleaseResources UP-TO-DATE
+> Task :app:preNonMinifiedReleaseBuild UP-TO-DATE
+> Task :core:design:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:design:preBuild UP-TO-DATE
+> Task :core:design:preReleaseBuild UP-TO-DATE
 > Task :core:design:generateReleaseResValues UP-TO-DATE
+> Task :core:data:generateReleaseResources UP-TO-DATE
 > Task :core:design:generateReleaseResources UP-TO-DATE
 > Task :core:data:packageReleaseResources UP-TO-DATE
-> Task :core:design:packageReleaseResources UP-TO-DATE
 > Task :core:data:processReleaseNavigationResources UP-TO-DATE
+> Task :core:design:packageReleaseResources UP-TO-DATE
 > Task :core:design:processReleaseNavigationResources UP-TO-DATE
 > Task :core:data:parseReleaseLocalResources UP-TO-DATE
-> Task :core:data:generateReleaseRFile UP-TO-DATE
 > Task :core:design:parseReleaseLocalResources UP-TO-DATE
+> Task :core:data:generateReleaseRFile UP-TO-DATE
 > Task :core:design:generateReleaseRFile UP-TO-DATE
 > Task :core:design:javaPreCompileRelease UP-TO-DATE
 > Task :core:design:writeReleaseAarMetadata UP-TO-DATE
@@ -33,52 +33,50 @@ Passing custom test runner argument android.testInstrumentationRunnerArguments.a
 > Task :core:design:compileReleaseShaders NO-SOURCE
 > Task :core:design:generateReleaseAssets UP-TO-DATE
 > Task :core:design:mergeReleaseAssets UP-TO-DATE
-> Task :core:design:mergeReleaseJniLibFolders UP-TO-DATE
-> Task :core:design:mergeReleaseNativeLibs NO-SOURCE
-> Task :core:design:copyReleaseJniLibsProjectOnly UP-TO-DATE
-> Task :baselineprofile:preBuild UP-TO-DATE
-> Task :baselineprofile:preNonMinifiedReleaseBuild UP-TO-DATE
 > Task :core:model:compileKotlin UP-TO-DATE
+> Task :core:design:mergeReleaseJniLibFolders UP-TO-DATE
 > Task :core:model:compileJava NO-SOURCE
+> Task :core:design:mergeReleaseNativeLibs NO-SOURCE
 > Task :core:model:processResources NO-SOURCE
 > Task :core:model:classes UP-TO-DATE
 > Task :core:model:jar UP-TO-DATE
+> Task :baselineprofile:preBuild UP-TO-DATE
+> Task :baselineprofile:preNonMinifiedReleaseBuild UP-TO-DATE
 > Task :core:data:javaPreCompileRelease UP-TO-DATE
 > Task :baselineprofile:checkTestedAppObfuscationNonMinifiedRelease
 > Task :baselineprofile:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :core:data:kspReleaseKotlin UP-TO-DATE
 > Task :baselineprofile:checkNonMinifiedReleaseAarMetadata
+> Task :core:data:kspReleaseKotlin UP-TO-DATE
+> Task :baselineprofile:processNonMinifiedReleaseNavigationResources FROM-CACHE
 > Task :app:buildKotlinToolingMetadata UP-TO-DATE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:generateNonMinifiedReleaseBuildConfig FROM-CACHE
-> Task :core:design:compileReleaseKotlin UP-TO-DATE
-> Task :core:design:compileReleaseJavaWithJavac NO-SOURCE
-> Task :core:data:compileReleaseKotlin UP-TO-DATE
 > Task :app:processNonMinifiedReleaseNavigationResources FROM-CACHE
 > Task :app:compileNonMinifiedReleaseNavigationResources FROM-CACHE
 > Task :app:generateNonMinifiedReleaseResValues FROM-CACHE
-> Task :core:data:compileReleaseJavaWithJavac UP-TO-DATE
-> Task :app:mapNonMinifiedReleaseSourceSetPaths
-> Task :core:design:bundleLibRuntimeToDirRelease
+> Task :core:design:compileReleaseKotlin UP-TO-DATE
+> Task :core:design:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:data:compileReleaseKotlin UP-TO-DATE
 > Task :app:checkNonMinifiedReleaseDuplicateClasses
+> Task :baselineprofile:compileNonMinifiedReleaseNavigationResources FROM-CACHE
+> Task :core:data:compileReleaseJavaWithJavac UP-TO-DATE
 > Task :core:design:bundleLibCompileToJarRelease UP-TO-DATE
 > Task :core:design:bundleLibRuntimeToJarRelease UP-TO-DATE
-> Task :app:generateNonMinifiedReleaseResources FROM-CACHE
 > Task :core:design:processReleaseJavaRes UP-TO-DATE
 > Task :core:design:createFullJarRelease UP-TO-DATE
-> Task :baselineprofile:processNonMinifiedReleaseNavigationResources FROM-CACHE
 > Task :core:data:transformReleaseClassesWithAsm UP-TO-DATE
+> Task :app:mapNonMinifiedReleaseSourceSetPaths
+> Task :core:design:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :app:generateNonMinifiedReleaseResources FROM-CACHE
 > Task :core:data:writeReleaseAarMetadata UP-TO-DATE
 > Task :core:data:extractDeepLinksRelease UP-TO-DATE
-> Task :baselineprofile:compileNonMinifiedReleaseNavigationResources FROM-CACHE
+> Task :core:design:bundleLibRuntimeToDirRelease
 > Task :core:data:processReleaseManifest UP-TO-DATE
-> Task :baselineprofile:generateNonMinifiedReleaseResValues FROM-CACHE
 > Task :core:data:compileReleaseLibraryResources FROM-CACHE
 > Task :core:data:bundleLibCompileToJarRelease UP-TO-DATE
 > Task :core:data:bundleLibRuntimeToJarRelease UP-TO-DATE
 > Task :core:data:processReleaseJavaRes UP-TO-DATE
 > Task :core:data:createFullJarRelease UP-TO-DATE
-> Task :baselineprofile:mapNonMinifiedReleaseSourceSetPaths
 > Task :core:data:prepareReleaseArtProfile UP-TO-DATE
 > Task :core:data:mergeReleaseShaders UP-TO-DATE
 > Task :core:data:compileReleaseShaders NO-SOURCE
@@ -87,127 +85,85 @@ Passing custom test runner argument android.testInstrumentationRunnerArguments.a
 > Task :core:data:mergeReleaseJniLibFolders UP-TO-DATE
 > Task :core:data:mergeReleaseNativeLibs NO-SOURCE
 > Task :core:data:copyReleaseJniLibsProjectOnly UP-TO-DATE
-> Task :baselineprofile:generateNonMinifiedReleaseResources FROM-CACHE
 > Task :core:data:bundleLibRuntimeToDirRelease
-> Task :app:mergeNonMinifiedReleaseResources FROM-CACHE
+> Task :baselineprofile:generateNonMinifiedReleaseResValues FROM-CACHE
+> Task :baselineprofile:mapNonMinifiedReleaseSourceSetPaths
+> Task :baselineprofile:generateNonMinifiedReleaseResources FROM-CACHE
 > Task :baselineprofile:mergeNonMinifiedReleaseResources FROM-CACHE
+> Task :app:mergeNonMinifiedReleaseResources FROM-CACHE
 > Task :app:packageNonMinifiedReleaseResources FROM-CACHE
 > Task :app:parseNonMinifiedReleaseLocalResources FROM-CACHE
 > Task :app:createNonMinifiedReleaseCompatibleScreenManifests
 > Task :app:checkNonMinifiedReleaseAarMetadata
 > Task :app:extractDeepLinksNonMinifiedRelease FROM-CACHE
+> Task :baselineprofile:processNonMinifiedReleaseManifest
 > Task :app:processNonMinifiedReleaseMainManifest FROM-CACHE
 > Task :app:processNonMinifiedReleaseManifest FROM-CACHE
-> Task :app:processNonMinifiedReleaseManifestForPackage FROM-CACHE
-> Task :baselineprofile:processNonMinifiedReleaseManifest
 > Task :baselineprofile:processNonMinifiedReleaseResources FROM-CACHE
-> Task :app:processNonMinifiedReleaseResources FROM-CACHE
+> Task :app:processNonMinifiedReleaseManifestForPackage FROM-CACHE
 > Task :baselineprofile:compileNonMinifiedReleaseKotlin FROM-CACHE
 > Task :baselineprofile:javaPreCompileNonMinifiedRelease FROM-CACHE
 > Task :baselineprofile:compileNonMinifiedReleaseJavaWithJavac NO-SOURCE
 > Task :baselineprofile:mergeNonMinifiedReleaseShaders
 > Task :baselineprofile:compileNonMinifiedReleaseShaders NO-SOURCE
 > Task :baselineprofile:generateNonMinifiedReleaseAssets UP-TO-DATE
-> Task :app:javaPreCompileNonMinifiedRelease FROM-CACHE
-> Task :app:desugarNonMinifiedReleaseFileDependencies FROM-CACHE
-> Task :app:mergeNonMinifiedReleaseStartupProfile
+> Task :app:processNonMinifiedReleaseResources FROM-CACHE
 > Task :baselineprofile:mergeNonMinifiedReleaseAssets
+> Task :app:kspNonMinifiedReleaseKotlin FROM-CACHE
+> Task :app:compileNonMinifiedReleaseKotlin FROM-CACHE
+> Task :app:javaPreCompileNonMinifiedRelease FROM-CACHE
+> Task :app:compileNonMinifiedReleaseJavaWithJavac FROM-CACHE
+> Task :app:hiltAggregateDepsNonMinifiedRelease FROM-CACHE
+> Task :app:hiltJavaCompileNonMinifiedRelease FROM-CACHE
 > Task :baselineprofile:compressNonMinifiedReleaseAssets FROM-CACHE
 > Task :baselineprofile:desugarNonMinifiedReleaseFileDependencies FROM-CACHE
 > Task :baselineprofile:checkNonMinifiedReleaseDuplicateClasses
 > Task :baselineprofile:dexBuilderNonMinifiedRelease FROM-CACHE
+> Task :app:transformNonMinifiedReleaseClassesWithAsm FROM-CACHE
+> Task :app:dexBuilderNonMinifiedRelease FROM-CACHE
+> Task :app:desugarNonMinifiedReleaseFileDependencies FROM-CACHE
+> Task :app:mergeNonMinifiedReleaseStartupProfile
+> Task :baselineprofile:mergeExtDexNonMinifiedRelease FROM-CACHE
+> Task :baselineprofile:mergeLibDexNonMinifiedRelease FROM-CACHE
+> Task :baselineprofile:mergeNonMinifiedReleaseGlobalSynthetics FROM-CACHE
+> Task :baselineprofile:processNonMinifiedReleaseJavaRes
+> Task :baselineprofile:mergeProjectDexNonMinifiedRelease FROM-CACHE
+> Task :baselineprofile:mergeNonMinifiedReleaseJniLibFolders
+> Task :baselineprofile:validateSigningNonMinifiedRelease
+> Task :baselineprofile:writeNonMinifiedReleaseSigningConfigVersions
+> Task :baselineprofile:mergeNonMinifiedReleaseNativeLibs
+
+> Task :baselineprofile:stripNonMinifiedReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+
+> Task :baselineprofile:mergeNonMinifiedReleaseJavaResource
 > Task :app:mergeExtDexNonMinifiedRelease FROM-CACHE
+> Task :baselineprofile:packageNonMinifiedRelease
+> Task :baselineprofile:createNonMinifiedReleaseApkListingFileRedirect
+> Task :app:mergeDexNonMinifiedRelease FROM-CACHE
 > Task :app:mergeNonMinifiedReleaseArtProfile
+> Task :app:mergeNonMinifiedReleaseGlobalSynthetics FROM-CACHE
+> Task :app:compileNonMinifiedReleaseArtProfile FROM-CACHE
 > Task :app:mergeNonMinifiedReleaseShaders
 > Task :app:compileNonMinifiedReleaseShaders NO-SOURCE
 > Task :app:generateNonMinifiedReleaseAssets UP-TO-DATE
 > Task :app:mergeNonMinifiedReleaseAssets
 > Task :app:compressNonMinifiedReleaseAssets FROM-CACHE
 > Task :app:extractNonMinifiedReleaseVersionControlInfo
-> Task :baselineprofile:mergeExtDexNonMinifiedRelease FROM-CACHE
+> Task :app:processNonMinifiedReleaseJavaRes
 > Task :app:optimizeNonMinifiedReleaseResources FROM-CACHE
-> Task :baselineprofile:mergeLibDexNonMinifiedRelease FROM-CACHE
-> Task :baselineprofile:mergeNonMinifiedReleaseGlobalSynthetics FROM-CACHE
-> Task :baselineprofile:processNonMinifiedReleaseJavaRes
-> Task :baselineprofile:mergeProjectDexNonMinifiedRelease FROM-CACHE
-> Task :baselineprofile:mergeNonMinifiedReleaseJniLibFolders
-> Task :baselineprofile:mergeNonMinifiedReleaseNativeLibs
 > Task :app:collectNonMinifiedReleaseDependencies
-
-> Task :baselineprofile:stripNonMinifiedReleaseDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
-
 > Task :app:sdkNonMinifiedReleaseDependencyData
-> Task :baselineprofile:validateSigningNonMinifiedRelease
-> Task :baselineprofile:writeNonMinifiedReleaseSigningConfigVersions
 > Task :app:mergeNonMinifiedReleaseJniLibFolders
 > Task :app:validateSigningNonMinifiedRelease
-> Task :app:mergeNonMinifiedReleaseNativeLibs
 > Task :app:writeNonMinifiedReleaseAppMetadata
+> Task :app:mergeNonMinifiedReleaseNativeLibs
 > Task :app:writeNonMinifiedReleaseSigningConfigVersions
 
 > Task :app:stripNonMinifiedReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
 
-> Task :baselineprofile:mergeNonMinifiedReleaseJavaResource
-> Task :baselineprofile:packageNonMinifiedRelease
-> Task :baselineprofile:createNonMinifiedReleaseApkListingFileRedirect
-> Task :app:kspNonMinifiedReleaseKotlin
-
-> Task :app:compileNonMinifiedReleaseKotlin
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/connect/ConnectRepository.kt:50:45 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
-- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
-- To keep applying to the value parameter only, use the '@param:' annotation target.
-
-See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/feature/assistant/AssistantUi.kt:111:30 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/feature/assistant/AssistantUi.kt:112:27 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/feature/garage/Garage.kt:105:59 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/feature/nav/NavContent.kt:89:53 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/feature/nav/PlaceSearch.kt:46:48 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
-- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
-- To keep applying to the value parameter only, use the '@param:' annotation target.
-
-See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/media/MediaSessionRepository.kt:29:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
-- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
-- To keep applying to the value parameter only, use the '@param:' annotation target.
-
-See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/motion/MotionRepository.kt:58:44 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
-- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
-- To keep applying to the value parameter only, use the '@param:' annotation target.
-
-See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/obd/VehicleDataRepository.kt:79:49 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
-- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
-- To keep applying to the value parameter only, use the '@param:' annotation target.
-
-See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/ui/AutrixRoot.kt:115:36 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/update/UpdateRepository.kt:38:44 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
-- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
-- To keep applying to the value parameter only, use the '@param:' annotation target.
-
-See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/weather/WeatherRepository.kt:36:45 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
-- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
-- To keep applying to the value parameter only, use the '@param:' annotation target.
-
-See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/weather/WeatherRepository.kt:108:47 'constructor(): CancellationSignal' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/main/java/com/autrix/weather/WeatherRepository.kt:111:43 'static fun getCurrentLocation(p0: LocationManager, p1: String, p2: CancellationSignal?, p3: Executor, p4: Consumer<Location!>): Unit' is deprecated. Deprecated in Java.
-
-> Task :app:compileNonMinifiedReleaseJavaWithJavac
-> Task :app:hiltAggregateDepsNonMinifiedRelease FROM-CACHE
-> Task :app:hiltJavaCompileNonMinifiedRelease
-> Task :app:processNonMinifiedReleaseJavaRes
-> Task :app:transformNonMinifiedReleaseClassesWithAsm
 > Task :app:mergeNonMinifiedReleaseJavaResource
-> Task :app:dexBuilderNonMinifiedRelease
-> Task :app:mergeNonMinifiedReleaseGlobalSynthetics FROM-CACHE
-> Task :app:mergeDexNonMinifiedRelease
-> Task :app:compileNonMinifiedReleaseArtProfile
 > Task :app:packageNonMinifiedRelease
 > Task :app:createNonMinifiedReleaseApkListingFileRedirect
 [EmulatorConsole]: Failed to start Emulator console for 5554
@@ -236,26 +192,26 @@ A baseline profile was generated for the variant `release`:
 file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/release/generated/baselineProfiles/baseline-prof.txt
 
 Comparison with previous baseline profile:
-  20983 Old rules
-  20693 New rules
-  16 Added rules (0.08%)
-  306 Removed rules (1.46%)
-  20677 Unmodified rules (98.47%)
+  20693 Old rules
+  20973 New rules
+  295 Added rules (1.41%)
+  15 Removed rules (0.07%)
+  20678 Unmodified rules (98.52%)
 
 
 A startup profile was generated for the variant `release`:
 file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/release/generated/baselineProfiles/startup-prof.txt
 
 Comparison with previous startup profile:
-  20983 Old rules
-  20693 New rules
-  16 Added rules (0.08%)
-  306 Removed rules (1.46%)
-  20677 Unmodified rules (98.47%)
+  20693 Old rules
+  20973 New rules
+  295 Added rules (1.41%)
+  15 Removed rules (0.07%)
+  20678 Unmodified rules (98.52%)
 
 
 > Task :app:generateReleaseBaselineProfile
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796792709406.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796793932490.json
 
-BUILD SUCCESSFUL in 5m 32s
-134 actionable tasks: 51 executed, 37 from cache, 46 up-to-date
+BUILD SUCCESSFUL in 3m 47s
+134 actionable tasks: 43 executed, 45 from cache, 46 up-to-date
