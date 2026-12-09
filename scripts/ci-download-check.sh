@@ -101,8 +101,9 @@ for i in 1 2 3 4 5; do
     # Play Protect's "App scan recommended" box is taller than a 720-pixel screen: its buttons are
     # below the fold, so scroll it first, as a person would.
     case "$s" in *"App scan recommended"*|*"looks safe"*) shot "attempt$i-2-play-protect-$t";; esac
-    # Chrome can drift into its own download settings: leave them
+    # Chrome can drift into its own download settings or an empty Downloads list: leave, open the file directly
     case "$s" in *"Download location"*) adb shell input keyevent KEYCODE_BACK; continue;; esac
+    case "$s" in *"Files that you download appear here"*) adb shell input keyevent KEYCODE_BACK; sleep 1; from_downloads; continue;; esac
     labels=("Install without scanning" "Install anyway" "Install" "Update" "Continue" "Scan app" "More details" "OK" "$got")
     case "$s" in *"unknown apps"*|*"not allowed"*|*"isn't allowed"*) labels+=("Settings");; esac
     if ! b=$(tap_any "${labels[@]}"); then
