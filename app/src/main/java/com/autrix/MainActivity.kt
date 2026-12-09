@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
         connect.start()
         weather.refreshIfStale()
         motion.start()
+        updates.continueAfterPermission() // back from "Allow from this source"
         updates.check(quiet = true) // at most every few hours; shows an Update chip when one is out
     }
 }

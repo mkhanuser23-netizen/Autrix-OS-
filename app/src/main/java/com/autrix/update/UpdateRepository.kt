@@ -73,7 +73,9 @@ class UpdateRepository @Inject constructor(@ApplicationContext private val conte
         }
         if (job?.isActive == true) return
         if (!context.packageManager.canRequestPackageInstalls()) {
+            // First update only: take the driver straight to Android's switch; coming back continues.
             _state.value = UpdateState.NeedsPermission(update)
+            openInstallPermissionSettings()
             return
         }
         job = scope.launch {
@@ -85,6 +87,11 @@ class UpdateRepository @Inject constructor(@ApplicationContext private val conte
                 _state.value = UpdateState.Failed(e.message ?: "The update could not be downloaded.", update)
             }
         }
+    }
+
+    /** Back from Android's settings: if installs are now allowed, carry on with the update. */
+    fun continueAfterPermission() {
+        if (_state.value is UpdateState.NeedsPermission && context.packageManager.canRequestPackageInstalls()) downloadAndInstall()
     }
 
     override fun openInstallPermissionSettings() {

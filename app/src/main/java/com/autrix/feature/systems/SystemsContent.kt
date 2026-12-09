@@ -189,7 +189,7 @@ private fun UpdatesSection(parked: Boolean) {
         is com.autrix.update.UpdateState.UpToDate -> "Version ${BuildConfig.VERSION_NAME} is the latest (checked ${time.format(java.util.Date(s.checkedAtMillis))})." to c.positive
         is com.autrix.update.UpdateState.Available -> "AUTRIX ${s.update.version} is available (%.1f MB). You have ${BuildConfig.VERSION_NAME}.".format(s.update.sizeBytes / 1_048_576.0) to c.accent
         is com.autrix.update.UpdateState.Downloading -> "Downloading AUTRIX ${s.update.version}: ${(s.fraction * 100).toInt()}%" to c.accent
-        is com.autrix.update.UpdateState.NeedsPermission -> "Android needs your OK once: allow AUTRIX to install apps, then come back and tap Download and install again." to c.warning
+        is com.autrix.update.UpdateState.NeedsPermission -> "Android needs your OK once: turn on \"Allow from this source\" for AUTRIX, then come back. The update continues by itself." to c.warning
         is com.autrix.update.UpdateState.Installing -> "Android's installer is open: tap Update to finish. AUTRIX restarts as the new version." to c.accent
         is com.autrix.update.UpdateState.Failed -> s.reason to c.warning
     }

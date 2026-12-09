@@ -82,13 +82,16 @@ for i in 1 2 3 4 5; do
 
   # Install the way a person does: Open from Chrome, then Android's installer.
   how="Chrome's Open button"; said=""; taps=""
-  dump_ui; tap_any "Open" >/dev/null || {
+  from_downloads() {
     how="Downloads folder"
     id=$(adb shell content query --uri content://media/external/downloads --projection _id:_display_name 2>/dev/null \
       | tr -d '\r' | grep "_display_name=$got" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
     [ -n "$id" ] && adb shell am start -a android.intent.action.VIEW -t application/vnd.android.package-archive \
       -d "content://media/external/downloads/$id" --grant-read-uri-permission >/dev/null 2>&1
   }
+  dump_ui
+  # Chrome can ask again about a download it already finished: say no and open the file instead.
+  case "$(texts)" in *"File might be harmful"*) tap_any "Cancel" >/dev/null; sleep 1; from_downloads;; *) tap_any "Open" >/dev/null || from_downloads;; esac
   for t in $(seq 1 40); do
     sleep 3
     dump_ui; s=$(texts)
@@ -160,7 +163,7 @@ if [ -f old/autrix-0.0.1.apk ]; then
           [ -n "$b" ] && steps="$steps, installer: $b"; [ "$t" -lt 30 ] && shot "update-3-installer"
           ;;
         *$PKG*)
-          b=$(tap_any "Download and install" "Allow installs") || { adb shell input swipe 640 450 640 300 300; sleep 1; dump_ui; b=$(tap_any "Download and install" "Allow installs") || b=""; }
+          b=$(tap_any "Allow installs" "Download and install") || { adb shell input swipe 640 450 640 300 300; sleep 1; dump_ui; b=$(tap_any "Allow installs" "Download and install") || b=""; }
           [ -n "$b" ] && steps="$steps, $b"
           ;;
         *) adb shell am start -n $PKG/com.autrix.MainActivity >/dev/null 2>&1 ;;
