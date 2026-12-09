@@ -85,7 +85,13 @@ class UpdateFlowTest {
         compose.onNodeWithContentDescription("Update").performClick()
         compose.mainClock.advanceTimeBy(1_500)
         compose.waitForIdle()
-        compose.onNodeWithText("Download and install").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Download and install").assertIsDisplayed()
+        val view = compose.activity.window.decorView
+        val bitmap = android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(bitmap))
+        java.io.File("build/screenshots").mkdirs()
+        java.io.FileOutputStream("build/screenshots/update-available-short.png").use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        compose.onNodeWithText("Download and install").performClick()
         assertEquals(1, updates.installs)
     }
 
