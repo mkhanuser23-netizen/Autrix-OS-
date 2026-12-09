@@ -2,29 +2,29 @@
 > Configure project :app
 Passing custom test runner argument android.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors from gradle.properties or command line is not compatible with configuration caching. Please specify this argument using android gradle dsl.
 
-> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :core:design:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :core:design:preBuild UP-TO-DATE
-> Task :core:design:preReleaseBuild UP-TO-DATE
-> Task :core:design:generateReleaseResValues UP-TO-DATE
 > Task :app:preBuild UP-TO-DATE
 > Task :core:data:preBuild UP-TO-DATE
+> Task :core:design:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :core:data:preReleaseBuild UP-TO-DATE
-> Task :core:data:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:design:preBuild UP-TO-DATE
 > Task :app:preNonMinifiedReleaseBuild UP-TO-DATE
-> Task :core:design:generateReleaseResources UP-TO-DATE
+> Task :core:design:preReleaseBuild UP-TO-DATE
+> Task :core:data:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :core:data:generateReleaseResValues UP-TO-DATE
-> Task :core:design:packageReleaseResources UP-TO-DATE
 > Task :core:data:generateReleaseResources UP-TO-DATE
-> Task :core:design:processReleaseNavigationResources UP-TO-DATE
+> Task :core:design:generateReleaseResValues UP-TO-DATE
+> Task :core:design:generateReleaseResources UP-TO-DATE
 > Task :core:data:packageReleaseResources UP-TO-DATE
+> Task :core:design:packageReleaseResources UP-TO-DATE
 > Task :core:data:processReleaseNavigationResources UP-TO-DATE
-> Task :core:design:parseReleaseLocalResources UP-TO-DATE
+> Task :core:design:processReleaseNavigationResources UP-TO-DATE
 > Task :core:data:parseReleaseLocalResources UP-TO-DATE
+> Task :core:data:generateReleaseRFile UP-TO-DATE
+> Task :core:design:parseReleaseLocalResources UP-TO-DATE
 > Task :core:design:generateReleaseRFile UP-TO-DATE
 > Task :core:design:javaPreCompileRelease UP-TO-DATE
 > Task :core:design:writeReleaseAarMetadata UP-TO-DATE
-> Task :core:data:generateReleaseRFile UP-TO-DATE
 > Task :core:design:extractDeepLinksRelease UP-TO-DATE
 > Task :core:design:processReleaseManifest UP-TO-DATE
 > Task :core:design:compileReleaseLibraryResources FROM-CACHE
@@ -50,36 +50,35 @@ Passing custom test runner argument android.testInstrumentationRunnerArguments.a
 > Task :baselineprofile:checkNonMinifiedReleaseAarMetadata
 > Task :app:buildKotlinToolingMetadata UP-TO-DATE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateNonMinifiedReleaseBuildConfig FROM-CACHE
 > Task :core:design:compileReleaseKotlin UP-TO-DATE
 > Task :core:design:compileReleaseJavaWithJavac NO-SOURCE
-> Task :app:generateNonMinifiedReleaseBuildConfig FROM-CACHE
+> Task :core:data:compileReleaseKotlin UP-TO-DATE
 > Task :app:processNonMinifiedReleaseNavigationResources FROM-CACHE
 > Task :app:compileNonMinifiedReleaseNavigationResources FROM-CACHE
 > Task :app:generateNonMinifiedReleaseResValues FROM-CACHE
-> Task :core:design:bundleLibRuntimeToDirRelease
+> Task :core:data:compileReleaseJavaWithJavac UP-TO-DATE
 > Task :app:mapNonMinifiedReleaseSourceSetPaths
+> Task :core:design:bundleLibRuntimeToDirRelease
 > Task :app:checkNonMinifiedReleaseDuplicateClasses
-> Task :core:data:compileReleaseKotlin UP-TO-DATE
 > Task :core:design:bundleLibCompileToJarRelease UP-TO-DATE
-> Task :app:generateNonMinifiedReleaseResources FROM-CACHE
 > Task :core:design:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :app:generateNonMinifiedReleaseResources FROM-CACHE
 > Task :core:design:processReleaseJavaRes UP-TO-DATE
 > Task :core:design:createFullJarRelease UP-TO-DATE
-> Task :core:data:compileReleaseJavaWithJavac UP-TO-DATE
 > Task :baselineprofile:processNonMinifiedReleaseNavigationResources FROM-CACHE
 > Task :core:data:transformReleaseClassesWithAsm UP-TO-DATE
-> Task :baselineprofile:compileNonMinifiedReleaseNavigationResources FROM-CACHE
-> Task :baselineprofile:generateNonMinifiedReleaseResValues FROM-CACHE
 > Task :core:data:writeReleaseAarMetadata UP-TO-DATE
 > Task :core:data:extractDeepLinksRelease UP-TO-DATE
+> Task :baselineprofile:compileNonMinifiedReleaseNavigationResources FROM-CACHE
 > Task :core:data:processReleaseManifest UP-TO-DATE
-> Task :baselineprofile:mapNonMinifiedReleaseSourceSetPaths
+> Task :baselineprofile:generateNonMinifiedReleaseResValues FROM-CACHE
 > Task :core:data:compileReleaseLibraryResources FROM-CACHE
 > Task :core:data:bundleLibCompileToJarRelease UP-TO-DATE
 > Task :core:data:bundleLibRuntimeToJarRelease UP-TO-DATE
-> Task :baselineprofile:generateNonMinifiedReleaseResources FROM-CACHE
 > Task :core:data:processReleaseJavaRes UP-TO-DATE
 > Task :core:data:createFullJarRelease UP-TO-DATE
+> Task :baselineprofile:mapNonMinifiedReleaseSourceSetPaths
 > Task :core:data:prepareReleaseArtProfile UP-TO-DATE
 > Task :core:data:mergeReleaseShaders UP-TO-DATE
 > Task :core:data:compileReleaseShaders NO-SOURCE
@@ -88,14 +87,15 @@ Passing custom test runner argument android.testInstrumentationRunnerArguments.a
 > Task :core:data:mergeReleaseJniLibFolders UP-TO-DATE
 > Task :core:data:mergeReleaseNativeLibs NO-SOURCE
 > Task :core:data:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :baselineprofile:generateNonMinifiedReleaseResources FROM-CACHE
 > Task :core:data:bundleLibRuntimeToDirRelease
 > Task :app:mergeNonMinifiedReleaseResources FROM-CACHE
+> Task :baselineprofile:mergeNonMinifiedReleaseResources FROM-CACHE
 > Task :app:packageNonMinifiedReleaseResources FROM-CACHE
 > Task :app:parseNonMinifiedReleaseLocalResources FROM-CACHE
 > Task :app:createNonMinifiedReleaseCompatibleScreenManifests
 > Task :app:checkNonMinifiedReleaseAarMetadata
 > Task :app:extractDeepLinksNonMinifiedRelease FROM-CACHE
-> Task :baselineprofile:mergeNonMinifiedReleaseResources FROM-CACHE
 > Task :app:processNonMinifiedReleaseMainManifest FROM-CACHE
 > Task :app:processNonMinifiedReleaseManifest FROM-CACHE
 > Task :app:processNonMinifiedReleaseManifestForPackage FROM-CACHE
@@ -113,42 +113,42 @@ Passing custom test runner argument android.testInstrumentationRunnerArguments.a
 > Task :app:mergeNonMinifiedReleaseStartupProfile
 > Task :baselineprofile:mergeNonMinifiedReleaseAssets
 > Task :baselineprofile:compressNonMinifiedReleaseAssets FROM-CACHE
-> Task :baselineprofile:checkNonMinifiedReleaseDuplicateClasses
 > Task :baselineprofile:desugarNonMinifiedReleaseFileDependencies FROM-CACHE
+> Task :baselineprofile:checkNonMinifiedReleaseDuplicateClasses
+> Task :baselineprofile:dexBuilderNonMinifiedRelease FROM-CACHE
 > Task :app:mergeExtDexNonMinifiedRelease FROM-CACHE
+> Task :app:mergeNonMinifiedReleaseArtProfile
 > Task :app:mergeNonMinifiedReleaseShaders
 > Task :app:compileNonMinifiedReleaseShaders NO-SOURCE
 > Task :app:generateNonMinifiedReleaseAssets UP-TO-DATE
-> Task :app:mergeNonMinifiedReleaseArtProfile
 > Task :app:mergeNonMinifiedReleaseAssets
 > Task :app:compressNonMinifiedReleaseAssets FROM-CACHE
 > Task :app:extractNonMinifiedReleaseVersionControlInfo
-> Task :app:optimizeNonMinifiedReleaseResources FROM-CACHE
 > Task :baselineprofile:mergeExtDexNonMinifiedRelease FROM-CACHE
+> Task :app:optimizeNonMinifiedReleaseResources FROM-CACHE
 > Task :baselineprofile:mergeLibDexNonMinifiedRelease FROM-CACHE
-> Task :baselineprofile:dexBuilderNonMinifiedRelease FROM-CACHE
 > Task :baselineprofile:mergeNonMinifiedReleaseGlobalSynthetics FROM-CACHE
 > Task :baselineprofile:processNonMinifiedReleaseJavaRes
 > Task :baselineprofile:mergeProjectDexNonMinifiedRelease FROM-CACHE
 > Task :baselineprofile:mergeNonMinifiedReleaseJniLibFolders
-> Task :app:collectNonMinifiedReleaseDependencies
-> Task :app:sdkNonMinifiedReleaseDependencyData
-> Task :app:mergeNonMinifiedReleaseJniLibFolders
 > Task :baselineprofile:mergeNonMinifiedReleaseNativeLibs
+> Task :app:collectNonMinifiedReleaseDependencies
 
 > Task :baselineprofile:stripNonMinifiedReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
 
-> Task :app:mergeNonMinifiedReleaseNativeLibs
+> Task :app:sdkNonMinifiedReleaseDependencyData
 > Task :baselineprofile:validateSigningNonMinifiedRelease
+> Task :baselineprofile:writeNonMinifiedReleaseSigningConfigVersions
+> Task :app:mergeNonMinifiedReleaseJniLibFolders
 > Task :app:validateSigningNonMinifiedRelease
+> Task :app:mergeNonMinifiedReleaseNativeLibs
 > Task :app:writeNonMinifiedReleaseAppMetadata
+> Task :app:writeNonMinifiedReleaseSigningConfigVersions
 
 > Task :app:stripNonMinifiedReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
 
-> Task :baselineprofile:writeNonMinifiedReleaseSigningConfigVersions
-> Task :app:writeNonMinifiedReleaseSigningConfigVersions
 > Task :baselineprofile:mergeNonMinifiedReleaseJavaResource
 > Task :baselineprofile:packageNonMinifiedRelease
 > Task :baselineprofile:createNonMinifiedReleaseApkListingFileRedirect
@@ -236,26 +236,26 @@ A baseline profile was generated for the variant `release`:
 file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/release/generated/baselineProfiles/baseline-prof.txt
 
 Comparison with previous baseline profile:
-  21058 Old rules
-  20983 New rules
+  20983 Old rules
+  20693 New rules
   16 Added rules (0.08%)
-  91 Removed rules (0.43%)
-  20967 Unmodified rules (99.49%)
+  306 Removed rules (1.46%)
+  20677 Unmodified rules (98.47%)
 
 
 A startup profile was generated for the variant `release`:
 file:///home/runner/work/Autrix-OS-/Autrix-OS-/app/src/release/generated/baselineProfiles/startup-prof.txt
 
 Comparison with previous startup profile:
-  21058 Old rules
-  20983 New rules
+  20983 Old rules
+  20693 New rules
   16 Added rules (0.08%)
-  91 Removed rules (0.43%)
-  20967 Unmodified rules (99.49%)
+  306 Removed rules (1.46%)
+  20677 Unmodified rules (98.47%)
 
 
 > Task :app:generateReleaseBaselineProfile
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796790988685.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796792709406.json
 
-BUILD SUCCESSFUL in 4m 51s
+BUILD SUCCESSFUL in 5m 32s
 134 actionable tasks: 51 executed, 37 from cache, 46 up-to-date
